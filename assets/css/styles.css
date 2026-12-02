@@ -773,3 +773,7 @@ i.w{ font-style:inherit; }
   .eyebrow{ align-items:flex-start; }
   .live{ margin-top:.45em; }
 }
+
+/* the canvas paints its own ground — never let the page show through it */
+.turn__canvasWrap{ background:var(--ink); overflow:hidden; border-radius:10px; }
+#turnCanvas{ background:transparent; }

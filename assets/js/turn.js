@@ -57,6 +57,11 @@
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     var r = canvas.getBoundingClientRect();
+    /* if layout hasn't settled yet, keep the intrinsic size and come back */
+    if (r.width < 2 || r.height < 2) {
+      window.setTimeout(resize, 120);
+      return;
+    }
     W = Math.max(1, Math.round(r.width));
     H = Math.max(1, Math.round(r.height));
     canvas.width  = Math.round(W * dpr);
