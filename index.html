@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Archit Ojha — Machine Learning Engineer, Real-Time Voice AI</title>
+<meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — speech-to-text, LLM fine-tuning, text-to-speech and telephony at production scale. IIT Indore.">
+<meta name="author" content="Archit Ojha">
+<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Archit Ojha — Machine Learning Engineer, Real-Time Voice AI">
+<meta property="og:description" content="I build the machinery that lets a machine hold a phone conversation — in real time, in many languages, at scale.">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090B'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%23FF6B2C' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-rail" aria-hidden="true"><span id="scrollProgress"></span></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ───────────────────────── NAV ───────────────────────── -->
+<header class="nav" id="nav">
+  <a class="nav__mark" href="#top" aria-label="Archit Ojha — home">
+    <span class="nav__sig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span>Archit Ojha</span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#stack">Stack</a>
+    <a href="#work">Work</a>
+    <a href="#projects">Projects</a>
+    <a href="#toolkit">Toolkit</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav__actions">
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch colour theme" title="Switch theme">
+      <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+    <a class="btn btn--ghost nav__cv" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">CV</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ───────────────────────── HERO ───────────────────────── -->
+<section class="hero" id="top">
+  <div class="hero__inner">
+
+    <p class="eyebrow reveal">
+      <span class="live" aria-hidden="true"></span>
+      Bengaluru, India &nbsp;·&nbsp; Machine Learning Engineer @ Knowl
+    </p>
+
+    <h1 class="hero__name reveal" data-delay="1">Archit&nbsp;Ojha</h1>
+
+    <p class="hero__lede reveal" data-delay="2">
+      I build the machinery that lets a machine hold a phone conversation —
+      <em>in real time</em>, in many languages, at production scale.
+    </p>
+
+    <p class="hero__sub reveal" data-delay="3">
+      Speech&#8209;to&#8209;text, the model that decides what to say, the voice that says it,
+      and the telephony that carries it. Most of the job lives in the half&#8209;second in between.
+    </p>
+
+    <div class="hero__cta reveal" data-delay="4">
+      <a class="btn btn--solid" href="#stack">See the stack</a>
+      <a class="btn btn--ghost" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">
+        Download CV
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4.5 19.5h15"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- The turn: a conversational round-trip, animated -->
+  <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
+    <figcaption class="turn__cap" id="turnCap">
+      <span class="mono">a conversational turn</span>
+      <span class="turn__hint mono">select a stage</span>
+    </figcaption>
+
+    <div class="turn__track" role="tablist" aria-label="Voice pipeline stages">
+      <button class="stage is-active" role="tab" aria-selected="true" aria-controls="stage-vad" id="tab-vad" data-stage="vad" style="--w:.9">
+        <span class="stage__bar"></span><span class="stage__label mono">VAD</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-stt" id="tab-stt" data-stage="stt" style="--w:1.5">
+        <span class="stage__bar"></span><span class="stage__label mono">STT</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-llm" id="tab-llm" data-stage="llm" style="--w:2.2">
+        <span class="stage__bar"></span><span class="stage__label mono">LLM</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tts" id="tab-tts" data-stage="tts" style="--w:1.4">
+        <span class="stage__bar"></span><span class="stage__label mono">TTS</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tel" id="tab-tel" data-stage="tel" style="--w:1">
+        <span class="stage__bar"></span><span class="stage__label mono">TELEPHONY</span>
+      </button>
+      <span class="turn__pulse" aria-hidden="true"></span>
+    </div>
+
+    <p class="turn__foot mono">
+      human stops speaking <span aria-hidden="true">──▸</span> agent starts speaking
+    </p>
+  </figure>
+</section>
+
+<!-- ───────────────────────── STACK ───────────────────────── -->
+<section class="section" id="stack">
+  <div class="section__head reveal">
+    <p class="kicker mono">01 — The stack</p>
+    <h2 class="section__title">Five stages, one&nbsp;budget</h2>
+    <p class="section__dek">
+      A voice agent is not one model. It is a chain, and the chain has a deadline —
+      if the pause before the answer stretches past about a second, the person on the
+      other end stops believing in the conversation. Here is where I spend my time.
+    </p>
+  </div>
+
+  <nav class="stage-nav reveal" aria-label="Pipeline stages">
+    <button class="snav is-active" data-stage="vad"><span class="snav__i mono">01</span> VAD</button>
+    <button class="snav" data-stage="stt"><span class="snav__i mono">02</span> STT</button>
+    <button class="snav" data-stage="llm"><span class="snav__i mono">03</span> LLM</button>
+    <button class="snav" data-stage="tts"><span class="snav__i mono">04</span> TTS</button>
+    <button class="snav" data-stage="tel"><span class="snav__i mono">05</span> Telephony</button>
+  </nav>
+
+  <div class="panels">
+    <article class="panel is-active" id="stage-vad" role="tabpanel" aria-labelledby="tab-vad" data-panel="vad">
+      <p class="panel__idx mono">01</p>
+      <h3 class="panel__title">Voice activity &amp; turn-taking</h3>
+      <p class="panel__body">
+        Deciding when a human has <em>actually</em> finished a sentence — not merely paused to
+        think — is the first and most underrated problem in the stack. Endpointing that fires
+        early talks over people; endpointing that fires late feels dead. Add barge-in, so the
+        caller can interrupt mid-sentence and the agent gets out of the way.
+      </p>
+      <ul class="chips">
+        <li>Streaming audio</li><li>Endpointing</li><li>Barge-in</li><li>Concurrency</li><li>Edge cases</li>
+      </ul>
+    </article>
+
+    <article class="panel" id="stage-stt" role="tabpanel" aria-labelledby="tab-stt" data-panel="stt" hidden>
+      <p class="panel__idx mono">02</p>
+      <h3 class="panel__title">Speech&#8209;to&#8209;text</h3>
+      <p class="panel__body">
+        Indian telephony audio is 8&nbsp;kHz, noisy, accented and code-mixed — a caller will
+        start a sentence in Hindi and finish it in English with an account number in the middle.
+        Off-the-shelf ASR degrades badly here, so the work is fine-tuning and self-hosting
+        open models until they hold up on real calls, then making them decode as the audio arrives.
+      </p>
+      <ul class="chips">
+        <li>Fine-tuning</li><li>LoRA / PEFT</li><li>Streaming decode</li><li>Multilingual</li><li>Code-mixed speech</li>
+      </ul>
+    </article>
+
+    <article class="panel" id="stage-llm" role="tabpanel" aria-labelledby="tab-llm" data-panel="llm" hidden>
+      <p class="panel__idx mono">03</p>
+      <h3 class="panel__title">The model that decides</h3>
+      <p class="panel__body">
+        Self-hosting open-source LLMs in controlled environments and tuning them for the job —
+        balancing inference cost, latency and reliability for workloads that run all day.
+        Transformers, LoRA fine-tuning, prompt systems that survive contact with real
+        conversations, and the evaluation loop that tells you whether a change actually helped.
+      </p>
+      <ul class="chips">
+        <li>Transformers</li><li>LoRA fine-tuning</li><li>Self-hosted inference</li><li>Prompt systems</li><li>Evals</li>
+      </ul>
+    </article>
+
+    <article class="panel" id="stage-tts" role="tabpanel" aria-labelledby="tab-tts" data-panel="tts" hidden>
+      <p class="panel__idx mono">04</p>
+      <h3 class="panel__title">Text&#8209;to&#8209;speech</h3>
+      <p class="panel__body">
+        The listener hears the first syllable long before the sentence is finished generating, so
+        synthesis is chunked and streamed — time&#8209;to&#8209;first&#8209;audio matters far more than
+        total render time. Then come the human details: pacing, prosody, how a number or a
+        rupee amount should be read aloud in each language.
+      </p>
+      <ul class="chips">
+        <li>Streaming synthesis</li><li>Time-to-first-audio</li><li>Prosody &amp; pacing</li><li>Self-hosting</li>
+      </ul>
+    </article>
+
+    <article class="panel" id="stage-tel" role="tabpanel" aria-labelledby="tab-tel" data-panel="tel" hidden>
+      <p class="panel__idx mono">05</p>
+      <h3 class="panel__title">Telephony</h3>
+      <p class="panel__body">
+        None of the above matters if the call does not connect. I built Knowl's telephony layer
+        on FreeSWITCH, with dynamic routing that drove a <strong>100% dynamic cost reduction</strong>,
+        and the surrounding infrastructure to keep thousands of concurrent calls up and observable.
+      </p>
+      <ul class="chips">
+        <li>FreeSWITCH</li><li>SIP</li><li>Dynamic routing</li><li>Scale &amp; reliability</li><li>Observability</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────────────────── WORK ───────────────────────── -->
+<section class="section" id="work">
+  <div class="section__head reveal">
+    <p class="kicker mono">02 — Experience</p>
+    <h2 class="section__title">Where I've built</h2>
+  </div>
+
+  <ol class="timeline">
+    <li class="tl reveal">
+      <div class="tl__meta">
+        <p class="tl__when mono">Jan 2025 — Present</p>
+        <p class="tl__where">Bengaluru, India</p>
+      </div>
+      <div class="tl__body">
+        <h3 class="tl__role">Machine Learning Engineer <span class="tl__at">Knowl</span></h3>
+        <ul class="tl__points">
+          <li><strong>Scalable LLM-powered voice AI.</strong> Generative AI married to real-time
+            systems engineering — multilingual calling infrastructure with robust handling of
+            concurrency, audio streaming and the long tail of edge cases that only appear at scale.</li>
+          <li><strong>Full-stack pipeline optimisation.</strong> Fine-tuning and self-hosting
+            open-source models; tuning the STT, LLM and TTS components for low latency and high
+            throughput in production.</li>
+          <li><strong>Model fine-tuning and hosting.</strong> Deploying and managing open-source
+            LLMs in controlled environments, trading off inference cost, performance and
+            reliability for sustained voice workloads.</li>
+          <li><strong>Telephony.</strong> Built Knowl's telephony on FreeSWITCH, achieving a 100%
+            dynamic cost reduction.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="tl reveal">
+      <div class="tl__meta">
+        <p class="tl__when mono">Jul 2022 — Oct 2024</p>
+        <p class="tl__where">Hyderabad, India</p>
+      </div>
+      <div class="tl__body">
+        <h3 class="tl__role">Software Development Engineer I <span class="tl__at">NCR Voyix</span></h3>
+        <ul class="tl__points">
+          <li>Built GCP-based sales and loyalty dashboards (BigQuery, custom JavaScript
+            visualisations extending Looker) that lifted sales <strong>9%</strong> and cut
+            cashier-level discrepancies <strong>20%</strong>.</li>
+          <li>Shipped cloud functions for POS user updates and link-based digital receipts —
+            <strong>30%</strong> better UX rating, <strong>40%</strong> less paper.</li>
+          <li>Built the NCR chatbot on Dialogflow, reaching the analytics warehouse through
+            webhooks so business users could ask for BI in plain language.</li>
+          <li>Designed RESTful APIs and optimised SQL / NoSQL queries for cloud integration.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="tl reveal">
+      <div class="tl__meta">
+        <p class="tl__when mono">Jun 2021 — Aug 2021</p>
+        <p class="tl__where">CUHK, Hong Kong</p>
+      </div>
+      <div class="tl__body">
+        <h3 class="tl__role">Research Intern — Photonics <span class="tl__at">Prof. Sun Xiankai</span></h3>
+        <ul class="tl__points">
+          <li>Simulated and optimised an aliasing-free optical phased array with half-wavelength
+            waveguide spacing for compact LIDAR integration (Lumerical ANSYS).</li>
+          <li>Cut crosstalk by 0.12 through waveguide curvature tuning — fewer phase shifters,
+            and a <strong>7%</strong> gain in LIDAR efficiency.</li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── PROJECTS ───────────────────────── -->
+<section class="section" id="projects">
+  <div class="section__head reveal">
+    <p class="kicker mono">03 — Selected projects</p>
+    <h2 class="section__title">Things I made to find&nbsp;out</h2>
+  </div>
+
+  <div class="grid-cards">
+    <a class="card reveal" href="https://github.com/architojha26/appointment-agent" target="_blank" rel="noopener">
+      <p class="card__tag mono">Python · LLM agent</p>
+      <h3 class="card__title">Appointment Agent</h3>
+      <p class="card__body">
+        A conversational agent that books appointments end-to-end, with a frontend to drive it —
+        a small, self-contained version of the loop I work on at scale: understand, decide, act, confirm.
+      </p>
+      <span class="card__link mono">github <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </a>
+
+    <a class="card reveal" data-delay="1" href="https://github.com/architojha26/Real-State-Price-Prediction-Project" target="_blank" rel="noopener">
+      <p class="card__tag mono">Python · Machine learning · 2021</p>
+      <h3 class="card__title">Real Estate Price Prediction</h3>
+      <p class="card__body">
+        Built from scratch: web scraping, data engineering, exploratory analysis, then linear and
+        support-vector regression to predict housing prices across the New York tri-state area.
+      </p>
+      <span class="card__link mono">github <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </a>
+
+    <div class="card card--static reveal" data-delay="2">
+      <p class="card__tag mono">Materials science · 2021–22</p>
+      <h3 class="card__title">Metal-oxide films for heavy-metal ion detection</h3>
+      <p class="card__body">
+        B.Tech thesis under Dr. Ajay Kr. Kushwaha at IIT Indore. Chromium-ion detection on
+        TiO₂-based electrodes down to the limit set by the WHO — high electron mobility and a
+        suitable band gap make for efficient extraction and transport.
+      </p>
+      <span class="card__link mono">IIT Indore</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── TOOLKIT ───────────────────────── -->
+<section class="section" id="toolkit">
+  <div class="section__head reveal">
+    <p class="kicker mono">04 — Toolkit</p>
+    <h2 class="section__title">What I reach&nbsp;for</h2>
+  </div>
+
+  <div class="spec reveal">
+    <div class="spec__row">
+      <p class="spec__key mono">Machine learning</p>
+      <ul class="spec__vals"><li>Transformers</li><li>Fine-tuning</li><li>LoRA / PEFT</li><li>Self-hosted inference</li><li>STT</li><li>TTS</li><li>Evals</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Languages</p>
+      <ul class="spec__vals"><li>Python</li><li>C++</li><li>JavaScript</li><li>Java</li><li>SQL</li><li>LookML</li><li>HTML</li><li>CSS</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Backend</p>
+      <ul class="spec__vals"><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>FreeSWITCH</li><li>SIP</li><li>WebSockets</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Data</p>
+      <ul class="spec__vals"><li>PostgreSQL</li><li>ClickHouse</li><li>BigQuery</li><li>Looker</li><li>NoSQL</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Cloud &amp; tooling</p>
+      <ul class="spec__vals"><li>GCP</li><li>AWS</li><li>Azure</li><li>Docker</li><li>Postman</li><li>Git</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Foundations</p>
+      <ul class="spec__vals"><li>Data structures &amp; algorithms</li><li>OOP</li><li>System design</li><li>Mathematics</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── SIGNALS ───────────────────────── -->
+<section class="section section--tight" id="signals">
+  <div class="section__head reveal">
+    <p class="kicker mono">05 — Signals</p>
+    <h2 class="section__title">Receipts</h2>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat"><p class="stat__n">9.25</p><p class="stat__l">CGPA, B.Tech — IIT Indore</p></div>
+    <div class="stat"><p class="stat__n">Top&nbsp;10</p><p class="stat__l">NCR Hackathon 2023, Asia-Pacific regional</p></div>
+    <div class="stat"><p class="stat__n">#41</p><p class="stat__l">Newton's Coding Challenge 2023, all-India</p></div>
+    <div class="stat"><p class="stat__n">#454</p><p class="stat__l">CodeChef September Lunchtime 2022, global</p></div>
+  </div>
+
+  <ul class="notes reveal" data-delay="1">
+    <li><span class="mono">—</span> Gold medals: International Mathematics Olympiad (2019), Incredible India Quiz (2021), MOTIF (2021)</li>
+    <li><span class="mono">—</span> Marketing &amp; Publicity Head, Metacryst Club, IIT Indore (2020–21) · Organiser, METABIZZ'20</li>
+    <li><span class="mono">—</span> Runner-up, STRUCTURA'20 at Fluxus, IIT Indore · Exceptional Performer, Theory of Metal Forming</li>
+    <li><span class="mono">—</span> Python Specialization, University of Michigan (Coursera)</li>
+  </ul>
+
+  <div class="edu reveal" data-delay="2">
+    <div class="edu__item"><p class="edu__d mono">2018 — 2022</p><p class="edu__t">B.Tech, Metallurgy Engineering &amp; Materials Science <span>·</span> Minor in Humanities &amp; Social Sciences</p><p class="edu__s">IIT Indore &nbsp;·&nbsp; 9.25 CGPA</p></div>
+    <div class="edu__item"><p class="edu__d mono">2018</p><p class="edu__t">Senior Secondary</p><p class="edu__s">CBSE &nbsp;·&nbsp; 95.6%</p></div>
+    <div class="edu__item"><p class="edu__d mono">2016</p><p class="edu__t">Secondary</p><p class="edu__s">CBSE &nbsp;·&nbsp; 10.0 CGPA</p></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── CONTACT ───────────────────────── -->
+<section class="section contact" id="contact">
+  <div class="contact__inner reveal">
+    <p class="kicker mono">06 — Contact</p>
+    <h2 class="contact__title">If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
+
+    <div class="contact__links">
+      <a class="clink" href="mailto:ojhaarchit26@gmail.com">
+        <span class="clink__k mono">Email</span>
+        <span class="clink__v">ojhaarchit26@gmail.com</span>
+        <span class="clink__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="clink" href="https://www.linkedin.com/in/architojha/" target="_blank" rel="noopener">
+        <span class="clink__k mono">LinkedIn</span>
+        <span class="clink__v">in/architojha</span>
+        <span class="clink__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="clink" href="https://github.com/architojha26" target="_blank" rel="noopener">
+        <span class="clink__k mono">GitHub</span>
+        <span class="clink__v">@architojha26</span>
+        <span class="clink__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="clink" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">
+        <span class="clink__k mono">Curriculum vitae</span>
+        <span class="clink__v">PDF</span>
+        <span class="clink__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="mono">© <span id="yr">2026</span> Archit Ojha</p>
+  <p class="mono foot__r">Built from scratch — no template.</p>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
