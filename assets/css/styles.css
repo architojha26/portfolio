@@ -777,3 +777,57 @@ i.w{ font-style:inherit; }
 /* the canvas paints its own ground — never let the page show through it */
 .turn__canvasWrap{ background:var(--ink); overflow:hidden; border-radius:10px; }
 #turnCanvas{ background:transparent; }
+
+/* ═══════════════════════════════════════════════════════════
+   HOW IT WORKS — the three turn-taking demos
+   ═══════════════════════════════════════════════════════════ */
+.demos{
+  display:grid; gap:14px;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+}
+.demo{
+  display:flex; flex-direction:column;
+  border:1px solid var(--line); border-radius:16px;
+  background:var(--surface);
+  padding:clamp(20px,2.6vw,28px);
+}
+.demo--wide{ grid-column:1 / -1; }
+.demo__head{ display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
+.demo__ix{ color:var(--accent); flex:none; }
+.demo__t{
+  font-family:var(--ff-display); font-size:clamp(1.1rem,2.2vw,1.4rem);
+  font-weight:600; letter-spacing:-.028em; line-height:1.18;
+  margin-right:auto;
+}
+.demo__replay{
+  flex:none; color:var(--dim); border:1px solid var(--line);
+  border-radius:999px; padding:5px 12px;
+  transition:color .2s, border-color .2s;
+}
+.demo__replay:hover{ color:var(--accent); border-color:var(--accent); }
+
+.demo__stage{
+  background:var(--ink); border:1px solid var(--line); border-radius:12px;
+  padding:14px 16px 10px; overflow:hidden;
+}
+.demo__c{ display:block; width:100%; height:168px; }
+.demo__c--tall{ height:260px; }
+.demo__read{
+  color:var(--muted); font-size:.645rem; letter-spacing:.09em;
+  margin-top:8px; min-height:1.4em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.demo__p{
+  color:var(--muted); font-size:.93rem; margin-top:20px; max-width:62ch;
+}
+
+@media (max-width: 880px){
+  .demos{ grid-template-columns:1fr; }
+  .demo--wide{ grid-column:auto; }
+  .demo__c{ height:150px; }
+  .demo__c--tall{ height:230px; }
+}
+@media (max-width: 560px){
+  .demo__head{ flex-wrap:wrap; gap:8px 12px; }
+  .demo__t{ width:100%; order:3; margin-right:0; }
+  .demo__read{ font-size:.58rem; letter-spacing:.06em; }
+}

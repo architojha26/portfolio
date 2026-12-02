@@ -6,6 +6,7 @@
 <title>Archit Ojha — Machine Learning Engineer, Real-Time Voice AI</title>
 <meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — fine-tuning small language models and conversational models, turn-taking and end-of-utterance, streaming speech, telephony and call scheduling at roughly ten million calls a day.">
 <meta name="author" content="Archit Ojha">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
 
@@ -35,6 +36,7 @@
   </a>
   <nav class="nav__links" aria-label="Sections">
     <a href="#stack">Stack</a>
+    <a href="#how">How</a>
     <a href="#scale">Scale</a>
     <a href="#work">Work</a>
     <a href="#projects">Projects</a>
@@ -234,10 +236,85 @@
   </div>
 </section>
 
+<!-- ───────────────────────── HOW IT WORKS ───────────────────────── -->
+<section class="section" id="how">
+  <div class="section__head reveal">
+    <p class="kicker mono">02 — How it works</p>
+    <h2 class="section__title" data-lines>Three problems nobody sees</h2>
+    <p class="section__dek">
+      Everything above is abstract until you watch it fail. These are the three pieces of
+      turn-taking I spend the most time on, each running as the thing it actually is.
+      Both voices here are agents — the caller is simulated too.
+    </p>
+  </div>
+
+  <div class="demos">
+
+    <!-- ── VAD ── -->
+    <article class="demo reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">01 / VAD</p>
+        <h3 class="demo__t">It only ever sees small&nbsp;pieces</h3>
+        <button class="demo__replay mono" type="button" data-replay="vad">replay</button>
+      </header>
+      <div class="demo__stage">
+        <canvas class="demo__c" data-demo="vad"></canvas>
+        <p class="demo__read mono" data-read="vad">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        Voice activity detection never gets a sentence. It gets the stream in slices a few
+        tens of milliseconds long, and labels each one speech or silence. That single bit,
+        thousands of times a minute, is what everything downstream is built on — so it has
+        to be cheap, and it has to be right about the quiet parts of loud rooms.
+      </p>
+    </article>
+
+    <!-- ── BARGE-IN ── -->
+    <article class="demo reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">02 / Barge-in</p>
+        <h3 class="demo__t">Stop. Mid&#8209;word if you&nbsp;have&nbsp;to</h3>
+        <button class="demo__replay mono" type="button" data-replay="barge">replay</button>
+      </header>
+      <div class="demo__stage">
+        <canvas class="demo__c" data-demo="barge"></canvas>
+        <p class="demo__read mono" data-read="barge">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        The other half of turn-taking. The moment the caller speaks over the agent, the
+        agent has to stop — not finish the clause, not fade out politely, stop. Audio
+        already queued downstream has to be dropped, and whatever the agent had said out
+        loud is the only thing it can assume the caller heard.
+      </p>
+    </article>
+
+    <!-- ── EOU ── -->
+    <article class="demo demo--wide reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">03 / End of utterance</p>
+        <h3 class="demo__t">A pause is not an&nbsp;ending</h3>
+        <button class="demo__replay mono" type="button" data-replay="eou">replay</button>
+      </header>
+      <div class="demo__stage">
+        <canvas class="demo__c demo__c--tall" data-demo="eou"></canvas>
+        <p class="demo__read mono" data-read="eou">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        The caller stops to think, to read a number off a card, to tell someone in the room
+        to be quiet. A fixed silence timeout hears all of that as the end of the sentence
+        and cuts in — which is the single fastest way to make a system feel stupid. An
+        end-of-utterance model reads what came before the gap and holds on, so the agent
+        answers the sentence the caller actually meant to finish.
+      </p>
+    </article>
+
+  </div>
+</section>
+
 <!-- ───────────────────────── SCALE ───────────────────────── -->
 <section class="section" id="scale">
   <div class="section__head reveal">
-    <p class="kicker mono">02 — Scale</p>
+    <p class="kicker mono">03 — Scale</p>
     <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
     <p class="section__dek">
       I joined Knowl in January 2025, when the platform was placing under half a million
@@ -290,7 +367,7 @@
 <!-- ───────────────────────── WORK ───────────────────────── -->
 <section class="section" id="work">
   <div class="section__head reveal">
-    <p class="kicker mono">03 — Experience</p>
+    <p class="kicker mono">04 — Experience</p>
     <h2 class="section__title" data-lines>Where I've&nbsp;built</h2>
   </div>
 
@@ -415,7 +492,7 @@
 <!-- ───────────────────────── PROJECTS ───────────────────────── -->
 <section class="section" id="projects">
   <div class="section__head reveal">
-    <p class="kicker mono">04 — Selected projects</p>
+    <p class="kicker mono">05 — Selected projects</p>
     <h2 class="section__title" data-lines>Things I made to find&nbsp;out</h2>
   </div>
 
@@ -456,7 +533,7 @@
 <!-- ───────────────────────── TOOLKIT ───────────────────────── -->
 <section class="section" id="toolkit">
   <div class="section__head reveal">
-    <p class="kicker mono">05 — Toolkit</p>
+    <p class="kicker mono">06 — Toolkit</p>
     <h2 class="section__title" data-lines>What I reach&nbsp;for</h2>
   </div>
 
@@ -495,7 +572,7 @@
 <!-- ───────────────────────── SIGNALS ───────────────────────── -->
 <section class="section section--tight" id="signals">
   <div class="section__head reveal">
-    <p class="kicker mono">06 — Signals</p>
+    <p class="kicker mono">07 — Signals</p>
     <h2 class="section__title" data-lines>Receipts</h2>
   </div>
 
@@ -523,7 +600,7 @@
 <!-- ───────────────────────── CONTACT ───────────────────────── -->
 <section class="section contact" id="contact">
   <div class="contact__inner reveal">
-    <p class="kicker mono">07 — Contact</p>
+    <p class="kicker mono">08 — Contact</p>
     <h2 class="contact__title" data-lines>If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
 
     <div class="contact__links">
@@ -561,5 +638,6 @@
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/turn.js" defer></script>
 <script src="assets/js/chart.js" defer></script>
+<script src="assets/js/demos.js" defer></script>
 </body>
 </html>
