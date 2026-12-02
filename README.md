@@ -2,9 +2,7 @@
 
 A single-page portfolio for a machine learning engineer who works on real-time voice AI.
 
-**Live:** _(add the URL once deployed)_
-
----
+**Live:** https://architojha26.github.io/portfolio/
 
 ## The idea
 
@@ -16,8 +14,12 @@ the conversation stops feeling real. The site is built around that chain:
 VAD ──▸ STT ──▸ LLM ──▸ TTS ──▸ TELEPHONY
 ```
 
-The hero shows it as a live, selectable pipeline; each stage opens the part of the job
-that lives there. Everything else — experience, projects, toolkit — hangs off that spine.
+The hero runs that chain live. A canvas waveform acts out one conversational turn —
+the caller speaks, a read-head sweeps through and the audio resolves into text, the
+model thinks, speech is synthesised, the line carries it back — with a transcript
+typing in step beneath it. Clicking a stage jumps to the prose for it.
+
+Everything else — the scale numbers, experience, projects, toolkit — hangs off that spine.
 
 ## Stack
 
@@ -37,11 +39,23 @@ It loads four fonts and nothing else.
 ```
 index.html                     all content lives here — edit directly
 assets/css/styles.css          design tokens at the top, components below
-assets/js/main.js              theme, scroll, reveals, pipeline tabs
+assets/js/main.js              theme, scroll, reveals, counters, scramble, magnets
+assets/js/turn.js              the canvas waveform + transcript engine
+assets/js/chart.js             the growth comparison, drawn from the markup table
 assets/resume/                 the CV PDF served by the download buttons
 .github/workflows/deploy.yml   GitHub Pages deployment
 vercel.json                    Vercel config (caching, clean URLs)
 ```
+
+## The numbers
+
+Every figure on the page is one Archit gave or that appears on his CV. The growth
+chart reads its values straight out of the `<table>` in `index.html`, so the page is
+correct and legible with JavaScript off, and there is exactly one place to edit.
+
+It currently plots two measured points — under 0.5M calls/day in January 2025, about
+10M today. Add more `<tr data-value="…">` rows and it becomes a proper time series;
+don't invent the months in between.
 
 ## Running it
 
@@ -60,6 +74,10 @@ python3 -m http.server 8080
 - **Pipeline stages** — each `<button class="stage">` in the hero pairs with an
   `<article class="panel">` in the stack section by `data-stage` / `data-panel`.
   The `--w` inline style sets each stage's relative width.
+- **The turn animation** — phase names, durations and the spoken script live in the
+  `PHASES` and `SCRIPT` constants at the top of `assets/js/turn.js`.
+- **Impact numbers** — `data-count` on any element makes it count up when it scrolls
+  into view (`data-dp` for decimals, `data-prefix` / `data-suffix` for units).
 - **CV** — replace `assets/resume/Archit-Ojha-CV.pdf`, keeping the filename.
 
 ## Deploying

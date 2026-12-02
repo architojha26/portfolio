@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Archit Ojha — Machine Learning Engineer, Real-Time Voice AI</title>
-<meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — speech-to-text, LLM fine-tuning, text-to-speech and telephony at production scale. IIT Indore.">
+<meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — fine-tuning small language models and conversational models, turn-taking and end-of-utterance, streaming speech, telephony and call scheduling at roughly ten million calls a day.">
 <meta name="author" content="Archit Ojha">
 <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Archit Ojha — Machine Learning Engineer, Real-Time Voice AI">
-<meta property="og:description" content="I build the machinery that lets a machine hold a phone conversation — in real time, in many languages, at scale.">
+<meta property="og:description" content="I fine-tune the models that carry a phone conversation, and build the real-time machinery around them — about ten million calls a day.">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090B'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%23FF6B2C' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -35,6 +35,7 @@
   </a>
   <nav class="nav__links" aria-label="Sections">
     <a href="#stack">Stack</a>
+    <a href="#scale">Scale</a>
     <a href="#work">Work</a>
     <a href="#projects">Projects</a>
     <a href="#toolkit">Toolkit</a>
@@ -60,55 +61,67 @@
       Bengaluru, India &nbsp;·&nbsp; Machine Learning Engineer @ Knowl
     </p>
 
-    <h1 class="hero__name reveal" data-delay="1">Archit&nbsp;Ojha</h1>
+    <h1 class="hero__name reveal" data-delay="1" data-scramble>Archit&nbsp;Ojha</h1>
 
     <p class="hero__lede reveal" data-delay="2">
       I build the machinery that lets a machine hold a phone conversation —
-      <em>in real time</em>, in many languages, at production scale.
+      <em>in real time</em>, in many languages, about ten million times a day.
     </p>
 
     <p class="hero__sub reveal" data-delay="3">
-      Speech&#8209;to&#8209;text, the model that decides what to say, the voice that says it,
-      and the telephony that carries it. Most of the job lives in the half&#8209;second in between.
+      I fine&#8209;tune the small language models that carry the conversation, and build the
+      turn&#8209;taking, streaming speech and telephony around them. Most of the job lives in
+      the half&#8209;second in between.
     </p>
 
     <div class="hero__cta reveal" data-delay="4">
-      <a class="btn btn--solid" href="#stack">See the stack</a>
-      <a class="btn btn--ghost" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">
+      <a class="btn btn--solid magnet" href="#stack">See the stack</a>
+      <a class="btn btn--ghost magnet" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">
         Download CV
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4.5 19.5h15"/></svg>
       </a>
     </div>
   </div>
 
-  <!-- The turn: a conversational round-trip, animated -->
+  <!-- ── the turn: a live conversational round-trip ── -->
   <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
     <figcaption class="turn__cap" id="turnCap">
-      <span class="mono">a conversational turn</span>
-      <span class="turn__hint mono">select a stage</span>
+      <span class="mono">one conversational turn &nbsp;·&nbsp; running live</span>
+      <span class="turn__hint mono">click a stage &rarr;</span>
     </figcaption>
 
+    <div class="turn__canvasWrap">
+      <canvas id="turnCanvas" role="img"
+        aria-label="An animated waveform walking through one conversational turn: the caller speaks, the audio is transcribed, the model composes a reply, speech is synthesised, and the call carries it back."></canvas>
+    </div>
+
     <div class="turn__track" role="tablist" aria-label="Voice pipeline stages">
-      <button class="stage is-active" role="tab" aria-selected="true" aria-controls="stage-vad" id="tab-vad" data-stage="vad" style="--w:.9">
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-vad" id="tab-vad" data-stage="vad" style="--w:1.1">
         <span class="stage__bar"></span><span class="stage__label mono">VAD</span>
       </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-stt" id="tab-stt" data-stage="stt" style="--w:1.5">
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-stt" id="tab-stt" data-stage="stt" style="--w:1.3">
         <span class="stage__bar"></span><span class="stage__label mono">STT</span>
       </button>
       <button class="stage" role="tab" aria-selected="false" aria-controls="stage-llm" id="tab-llm" data-stage="llm" style="--w:2.2">
         <span class="stage__bar"></span><span class="stage__label mono">LLM</span>
       </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tts" id="tab-tts" data-stage="tts" style="--w:1.4">
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tts" id="tab-tts" data-stage="tts" style="--w:1.5">
         <span class="stage__bar"></span><span class="stage__label mono">TTS</span>
       </button>
       <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tel" id="tab-tel" data-stage="tel" style="--w:1">
         <span class="stage__bar"></span><span class="stage__label mono">TELEPHONY</span>
       </button>
-      <span class="turn__pulse" aria-hidden="true"></span>
+    </div>
+
+    <div class="turn__script" data-phase="idle">
+      <p class="sline sline--caller"><span class="sline__who mono">caller</span><span class="sline__txt" id="lineCaller"></span></p>
+      <p class="sline sline--agent"><span class="sline__who mono">agent</span><span class="sline__txt" id="lineAgent"></span></p>
     </div>
 
     <p class="turn__foot mono">
-      human stops speaking <span aria-hidden="true">──▸</span> agent starts speaking
+      <span>human stops speaking</span>
+      <span class="turn__arrow" aria-hidden="true"></span>
+      <span>agent starts speaking</span>
     </p>
   </figure>
 </section>
@@ -117,11 +130,12 @@
 <section class="section" id="stack">
   <div class="section__head reveal">
     <p class="kicker mono">01 — The stack</p>
-    <h2 class="section__title">Five stages, one&nbsp;budget</h2>
+    <h2 class="section__title" data-lines>Five stages, one&nbsp;budget</h2>
     <p class="section__dek">
       A voice agent is not one model. It is a chain, and the chain has a deadline —
       if the pause before the answer stretches past about a second, the person on the
-      other end stops believing in the conversation. Here is where I spend my time.
+      other end stops believing in the conversation. Here is where I spend my time,
+      and where I don't.
     </p>
   </div>
 
@@ -134,82 +148,147 @@
   </nav>
 
   <div class="panels">
-    <article class="panel is-active" id="stage-vad" role="tabpanel" aria-labelledby="tab-vad" data-panel="vad">
+    <article class="panel" id="stage-vad" role="tabpanel" aria-labelledby="tab-vad" data-panel="vad">
       <p class="panel__idx mono">01</p>
-      <h3 class="panel__title">Voice activity &amp; turn-taking</h3>
+      <h3 class="panel__title">Knowing when a human is&nbsp;done</h3>
       <p class="panel__body">
-        Deciding when a human has <em>actually</em> finished a sentence — not merely paused to
-        think — is the first and most underrated problem in the stack. Endpointing that fires
-        early talks over people; endpointing that fires late feels dead. Add barge-in, so the
-        caller can interrupt mid-sentence and the agent gets out of the way.
+        The first problem in the stack, and the one I have spent the most time inside.
+        A pause is not an ending — people stop to think, to read a number off a card,
+        to tell a child to be quiet. Fire early and you talk over them; fire late and
+        the line feels dead. I build the voice-activity infrastructure, the
+        <strong>end-of-utterance and pause models</strong> that decide the moment, and the
+        barge-in path that gets the agent out of the way as soon as someone interrupts.
       </p>
       <ul class="chips">
-        <li>Streaming audio</li><li>Endpointing</li><li>Barge-in</li><li>Concurrency</li><li>Edge cases</li>
+        <li>VAD infrastructure</li><li>End-of-utterance models</li><li>Pause models</li><li>Barge-in</li><li>Endpointing</li>
       </ul>
     </article>
 
     <article class="panel" id="stage-stt" role="tabpanel" aria-labelledby="tab-stt" data-panel="stt" hidden>
       <p class="panel__idx mono">02</p>
-      <h3 class="panel__title">Speech&#8209;to&#8209;text</h3>
+      <h3 class="panel__title">Recognition, as a&nbsp;dependency</h3>
       <p class="panel__body">
-        Indian telephony audio is 8&nbsp;kHz, noisy, accented and code-mixed — a caller will
-        start a sentence in Hindi and finish it in English with an account number in the middle.
-        Off-the-shelf ASR degrades badly here, so the work is fine-tuning and self-hosting
-        open models until they hold up on real calls, then making them decode as the audio arrives.
+        This is the one stage I do not own, and I would rather say so. What I do own is
+        everything around it: partials that arrive out of order, a final transcript that
+        contradicts the partial you already started acting on, eight-kilohertz telephony
+        audio, and callers who begin a sentence in Hindi and finish it in English with an
+        account number in the middle. The pipeline has to stay correct and stay fast while
+        the text underneath it keeps changing its mind.
       </p>
       <ul class="chips">
-        <li>Fine-tuning</li><li>LoRA / PEFT</li><li>Streaming decode</li><li>Multilingual</li><li>Code-mixed speech</li>
+        <li>Streaming partials</li><li>Telephony audio</li><li>Code-mixed input</li><li>Latency budget</li>
       </ul>
     </article>
 
     <article class="panel" id="stage-llm" role="tabpanel" aria-labelledby="tab-llm" data-panel="llm" hidden>
       <p class="panel__idx mono">03</p>
-      <h3 class="panel__title">The model that decides</h3>
+      <h3 class="panel__title">Training the model that&nbsp;decides</h3>
       <p class="panel__body">
-        Self-hosting open-source LLMs in controlled environments and tuning them for the job —
-        balancing inference cost, latency and reliability for workloads that run all day.
-        Transformers, LoRA fine-tuning, prompt systems that survive contact with real
-        conversations, and the evaluation loop that tells you whether a change actually helped.
+        The centre of my work. I <strong>fine-tune small language models and conversational
+        models</strong> for the job they actually have to do — LoRA when the task is narrow,
+        fuller training runs when it is not — and then self-host them in controlled
+        environments, trading inference cost against latency and reliability for workloads
+        that never stop. A big model that answers in two seconds is worse than a small one
+        that answers in four hundred milliseconds, which is most of the reason this work
+        exists. Transformers underneath, prompt systems that survive contact with real
+        callers, and the evaluation loop that tells you whether a change actually helped or
+        merely felt like it did.
       </p>
       <ul class="chips">
-        <li>Transformers</li><li>LoRA fine-tuning</li><li>Self-hosted inference</li><li>Prompt systems</li><li>Evals</li>
+        <li>SLM fine-tuning</li><li>Conversational models</li><li>Transformers</li><li>LoRA / PEFT</li><li>Training runs</li><li>Self-hosted inference</li><li>Evals</li>
       </ul>
     </article>
 
     <article class="panel" id="stage-tts" role="tabpanel" aria-labelledby="tab-tts" data-panel="tts" hidden>
       <p class="panel__idx mono">04</p>
-      <h3 class="panel__title">Text&#8209;to&#8209;speech</h3>
+      <h3 class="panel__title">Giving it a&nbsp;voice</h3>
       <p class="panel__body">
-        The listener hears the first syllable long before the sentence is finished generating, so
-        synthesis is chunked and streamed — time&#8209;to&#8209;first&#8209;audio matters far more than
-        total render time. Then come the human details: pacing, prosody, how a number or a
-        rupee amount should be read aloud in each language.
+        The caller hears the first syllable long before the sentence has finished
+        generating, so synthesis is chunked and streamed — time-to-first-audio matters far
+        more than how quickly the whole utterance renders. After that come the human
+        details: pacing, prosody, and how a date or a rupee amount should actually be said
+        out loud in each language.
       </p>
       <ul class="chips">
-        <li>Streaming synthesis</li><li>Time-to-first-audio</li><li>Prosody &amp; pacing</li><li>Self-hosting</li>
+        <li>Streaming synthesis</li><li>Time-to-first-audio</li><li>Prosody &amp; pacing</li><li>Self-hosted</li>
       </ul>
     </article>
 
     <article class="panel" id="stage-tel" role="tabpanel" aria-labelledby="tab-tel" data-panel="tel" hidden>
       <p class="panel__idx mono">05</p>
-      <h3 class="panel__title">Telephony</h3>
+      <h3 class="panel__title">Getting the call there at&nbsp;all</h3>
       <p class="panel__body">
-        None of the above matters if the call does not connect. I built Knowl's telephony layer
-        on FreeSWITCH, with dynamic routing that drove a <strong>100% dynamic cost reduction</strong>,
-        and the surrounding infrastructure to keep thousands of concurrent calls up and observable.
+        None of the above matters if the call never connects — or if it connects a hundred
+        thousand times at once. I built Knowl's telephony on <strong>FreeSWITCH</strong> with
+        dynamic routing that took per-call cost down by 100%, and I work on how calls get
+        scheduled: who to dial, when, and at what concurrency, so the fleet stays busy
+        without melting anything downstream.
       </p>
       <ul class="chips">
-        <li>FreeSWITCH</li><li>SIP</li><li>Dynamic routing</li><li>Scale &amp; reliability</li><li>Observability</li>
+        <li>FreeSWITCH</li><li>SIP</li><li>Dynamic routing</li><li>Call scheduling</li><li>Concurrency</li><li>Observability</li>
       </ul>
     </article>
+  </div>
+</section>
+
+<!-- ───────────────────────── SCALE ───────────────────────── -->
+<section class="section" id="scale">
+  <div class="section__head reveal">
+    <p class="kicker mono">02 — Scale</p>
+    <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
+    <p class="section__dek">
+      I joined Knowl in January 2025, when the platform was placing under half a million
+      calls a day. It now runs around ten million. Nothing on this page is interesting
+      on its own — it is interesting because all of it has to hold at that number.
+    </p>
+  </div>
+
+  <div class="scale">
+    <!-- hero figure -->
+    <div class="scale__hero reveal">
+      <p class="hero-fig" data-count="10" data-suffix="M" data-prefix="~">~0M</p>
+      <p class="hero-fig__l">calls a day, today</p>
+      <p class="hero-fig__n">up from under 0.5M a day when I joined — a 20&times; move in the
+        number every system here has to survive.</p>
+    </div>
+
+    <!-- before / after comparison -->
+    <figure class="chart reveal" data-delay="1" aria-labelledby="chartCap">
+      <figcaption class="chart__cap" id="chartCap">
+        <span class="mono">calls placed per day</span>
+        <button class="chart__toggle mono" type="button" aria-expanded="false" aria-controls="chartTable">table</button>
+      </figcaption>
+
+      <!-- the data, authored as a table: readable without JavaScript,
+           and the source the bars are drawn from -->
+      <table class="chart__table" id="chartTable">
+        <caption class="vh">Calls placed per day at Knowl, when Archit joined and today</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Calls per day</th></tr>
+        </thead>
+        <tbody>
+          <tr data-value="500000"  data-label="&lt; 0.5M"><th scope="row">January 2025 — joined</th><td>under 500,000</td></tr>
+          <tr data-value="10000000" data-label="~10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
+        </tbody>
+      </table>
+
+      <div class="chart__plot" id="chartPlot" aria-hidden="true"></div>
+    </figure>
+  </div>
+
+  <div class="stats reveal" data-delay="2">
+    <div class="stat"><p class="stat__n" data-count="20" data-suffix="&times;">0&times;</p><p class="stat__l">growth in daily call volume since January 2025</p></div>
+    <div class="stat"><p class="stat__n" data-count="100" data-suffix="%">0%</p><p class="stat__l">dynamic cost reduction on Knowl's telephony</p></div>
+    <div class="stat"><p class="stat__n">24 / 7</p><p class="stat__l">sustained voice workloads, self-hosted</p></div>
+    <div class="stat"><p class="stat__n">&lt; 1s</p><p class="stat__l">the budget a conversational turn has to fit inside</p></div>
   </div>
 </section>
 
 <!-- ───────────────────────── WORK ───────────────────────── -->
 <section class="section" id="work">
   <div class="section__head reveal">
-    <p class="kicker mono">02 — Experience</p>
-    <h2 class="section__title">Where I've built</h2>
+    <p class="kicker mono">03 — Experience</p>
+    <h2 class="section__title" data-lines>Where I've&nbsp;built</h2>
   </div>
 
   <ol class="timeline">
@@ -221,17 +300,37 @@
       <div class="tl__body">
         <h3 class="tl__role">Machine Learning Engineer <span class="tl__at">Knowl</span></h3>
         <ul class="tl__points">
-          <li><strong>Scalable LLM-powered voice AI.</strong> Generative AI married to real-time
-            systems engineering — multilingual calling infrastructure with robust handling of
-            concurrency, audio streaming and the long tail of edge cases that only appear at scale.</li>
-          <li><strong>Full-stack pipeline optimisation.</strong> Fine-tuning and self-hosting
-            open-source models; tuning the STT, LLM and TTS components for low latency and high
-            throughput in production.</li>
-          <li><strong>Model fine-tuning and hosting.</strong> Deploying and managing open-source
-            LLMs in controlled environments, trading off inference cost, performance and
-            reliability for sustained voice workloads.</li>
-          <li><strong>Telephony.</strong> Built Knowl's telephony on FreeSWITCH, achieving a 100%
-            dynamic cost reduction.</li>
+          <li><strong>Scaled with the platform.</strong> Joined at under half a million calls
+            a day; the system now runs around ten million. Most of my work is the
+            architecture and infrastructure that let that number keep moving.</li>
+          <li><strong>Turn-taking.</strong> Voice-activity infrastructure, end-of-utterance
+            detection and pause models — deciding the moment a caller has actually finished,
+            and getting out of the way when they interrupt.</li>
+          <li><strong>Model training.</strong> Fine-tuning small language models and
+            conversational models for the pipeline, then self-hosting them in controlled
+            environments — trading inference cost against latency and reliability for
+            workloads that run all day.</li>
+          <li><strong>Telephony and scheduling.</strong> Built Knowl's telephony on FreeSWITCH
+            with a 100% dynamic cost reduction, and the call-scheduling design that keeps a
+            large fleet busy without overwhelming what sits downstream.</li>
+        </ul>
+
+        <ul class="impact" aria-label="Impact at Knowl">
+          <li class="imp imp--up imp--level">
+            <p class="imp__v"><span data-count="20" data-dp="0">0</span>&times;</p>
+            <p class="imp__l">daily call volume since I joined</p>
+            <span class="imp__m" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--level">
+            <p class="imp__v"><span data-count="10" data-dp="0">0</span>M</p>
+            <p class="imp__l">calls a day the platform now runs</p>
+            <span class="imp__m" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--down">
+            <p class="imp__v"><span data-count="100" data-dp="0">0</span>%</p>
+            <p class="imp__l">dynamic cost reduction on telephony</p>
+            <span class="imp__m" style="--fill:100%" aria-hidden="true"></span>
+          </li>
         </ul>
       </div>
     </li>
@@ -253,6 +352,29 @@
             webhooks so business users could ask for BI in plain language.</li>
           <li>Designed RESTful APIs and optimised SQL / NoSQL queries for cloud integration.</li>
         </ul>
+
+        <ul class="impact" aria-label="Impact at NCR Voyix">
+          <li class="imp imp--up">
+            <p class="imp__v"><span data-count="9" data-dp="0">0</span>%</p>
+            <p class="imp__l">lift in sales from the dashboards</p>
+            <span class="imp__m" style="--fill:9%" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--down">
+            <p class="imp__v"><span data-count="20" data-dp="0">0</span>%</p>
+            <p class="imp__l">fewer cashier-level discrepancies</p>
+            <span class="imp__m" style="--fill:20%" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--up">
+            <p class="imp__v"><span data-count="30" data-dp="0">0</span>%</p>
+            <p class="imp__l">better user-experience rating</p>
+            <span class="imp__m" style="--fill:30%" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--down">
+            <p class="imp__v"><span data-count="40" data-dp="0">0</span>%</p>
+            <p class="imp__l">less paper used on receipts</p>
+            <span class="imp__m" style="--fill:40%" aria-hidden="true"></span>
+          </li>
+        </ul>
       </div>
     </li>
 
@@ -269,6 +391,19 @@
           <li>Cut crosstalk by 0.12 through waveguide curvature tuning — fewer phase shifters,
             and a <strong>7%</strong> gain in LIDAR efficiency.</li>
         </ul>
+
+        <ul class="impact" aria-label="Impact at CUHK">
+          <li class="imp imp--up">
+            <p class="imp__v"><span data-count="7" data-dp="0">0</span>%</p>
+            <p class="imp__l">gain in LIDAR efficiency</p>
+            <span class="imp__m" style="--fill:7%" aria-hidden="true"></span>
+          </li>
+          <li class="imp imp--down imp--level">
+            <p class="imp__v"><span data-count="0.12" data-dp="2">0.00</span></p>
+            <p class="imp__l">coupling coefficient, cutting crosstalk</p>
+            <span class="imp__m" aria-hidden="true"></span>
+          </li>
+        </ul>
       </div>
     </li>
   </ol>
@@ -277,8 +412,8 @@
 <!-- ───────────────────────── PROJECTS ───────────────────────── -->
 <section class="section" id="projects">
   <div class="section__head reveal">
-    <p class="kicker mono">03 — Selected projects</p>
-    <h2 class="section__title">Things I made to find&nbsp;out</h2>
+    <p class="kicker mono">04 — Selected projects</p>
+    <h2 class="section__title" data-lines>Things I made to find&nbsp;out</h2>
   </div>
 
   <div class="grid-cards">
@@ -318,14 +453,18 @@
 <!-- ───────────────────────── TOOLKIT ───────────────────────── -->
 <section class="section" id="toolkit">
   <div class="section__head reveal">
-    <p class="kicker mono">04 — Toolkit</p>
-    <h2 class="section__title">What I reach&nbsp;for</h2>
+    <p class="kicker mono">05 — Toolkit</p>
+    <h2 class="section__title" data-lines>What I reach&nbsp;for</h2>
   </div>
 
   <div class="spec reveal">
     <div class="spec__row">
-      <p class="spec__key mono">Machine learning</p>
-      <ul class="spec__vals"><li>Transformers</li><li>Fine-tuning</li><li>LoRA / PEFT</li><li>Self-hosted inference</li><li>STT</li><li>TTS</li><li>Evals</li></ul>
+      <p class="spec__key mono">Voice pipeline</p>
+      <ul class="spec__vals"><li>VAD</li><li>End-of-utterance</li><li>Pause models</li><li>Barge-in</li><li>Streaming TTS</li><li>FreeSWITCH</li><li>SIP</li></ul>
+    </div>
+    <div class="spec__row">
+      <p class="spec__key mono">Model training</p>
+      <ul class="spec__vals"><li>SLM fine-tuning</li><li>Conversational models</li><li>Transformers</li><li>LoRA / PEFT</li><li>Training runs</li><li>Self-hosted inference</li><li>Evals</li></ul>
     </div>
     <div class="spec__row">
       <p class="spec__key mono">Languages</p>
@@ -333,7 +472,7 @@
     </div>
     <div class="spec__row">
       <p class="spec__key mono">Backend</p>
-      <ul class="spec__vals"><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>FreeSWITCH</li><li>SIP</li><li>WebSockets</li></ul>
+      <ul class="spec__vals"><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>WebSockets</li><li>Concurrency</li><li>Scheduling</li></ul>
     </div>
     <div class="spec__row">
       <p class="spec__key mono">Data</p>
@@ -353,12 +492,12 @@
 <!-- ───────────────────────── SIGNALS ───────────────────────── -->
 <section class="section section--tight" id="signals">
   <div class="section__head reveal">
-    <p class="kicker mono">05 — Signals</p>
-    <h2 class="section__title">Receipts</h2>
+    <p class="kicker mono">06 — Signals</p>
+    <h2 class="section__title" data-lines>Receipts</h2>
   </div>
 
   <div class="stats reveal">
-    <div class="stat"><p class="stat__n">9.25</p><p class="stat__l">CGPA, B.Tech — IIT Indore</p></div>
+    <div class="stat"><p class="stat__n" data-count="9.25" data-dp="2">0.00</p><p class="stat__l">CGPA, B.Tech — IIT Indore</p></div>
     <div class="stat"><p class="stat__n">Top&nbsp;10</p><p class="stat__l">NCR Hackathon 2023, Asia-Pacific regional</p></div>
     <div class="stat"><p class="stat__n">#41</p><p class="stat__l">Newton's Coding Challenge 2023, all-India</p></div>
     <div class="stat"><p class="stat__n">#454</p><p class="stat__l">CodeChef September Lunchtime 2022, global</p></div>
@@ -381,8 +520,8 @@
 <!-- ───────────────────────── CONTACT ───────────────────────── -->
 <section class="section contact" id="contact">
   <div class="contact__inner reveal">
-    <p class="kicker mono">06 — Contact</p>
-    <h2 class="contact__title">If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
+    <p class="kicker mono">07 — Contact</p>
+    <h2 class="contact__title" data-lines>If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
 
     <div class="contact__links">
       <a class="clink" href="mailto:ojhaarchit26@gmail.com">
@@ -417,5 +556,7 @@
 </footer>
 
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/turn.js" defer></script>
+<script src="assets/js/chart.js" defer></script>
 </body>
 </html>
