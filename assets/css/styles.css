@@ -2497,3 +2497,20 @@ html:not(.muted-cut) .story__sound{ display:none; }
 @media (min-width: 861px){
   .story__cap{ max-height:3.2em; overflow:hidden; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   A REAL SCENE
+   When assets/img/scene.* exists it takes the drawing's place.
+   Everything else — camera, film, lighting, rooms — is unchanged.
+   ═══════════════════════════════════════════════════════════ */
+svg.desk .scene-img{ filter:none; }
+.has-scene svg.desk{ filter:none; }
+.has-scene svg.desk .tag text{ paint-order:stroke; stroke:rgba(0,0,0,.6); stroke-width:4px; }
+.has-scene svg.desk .obj:hover .hit{
+  fill:rgba(255,59,29,.10);
+  stroke:var(--accent); stroke-width:1.5; stroke-dasharray:5 5;
+}
+.has-scene .spot{ mix-blend-mode:soft-light; }
+/* a photograph needs the grade more than a drawing does */
+.has-scene svg.desk{ background:#000; }
+.story-on.has-scene .film-grade{ opacity:1; }
