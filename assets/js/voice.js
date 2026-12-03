@@ -160,13 +160,7 @@
   function save(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
   function saved()  { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
-  var btn = document.getElementById('soundToggle');
-
   function paint() {
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', api.enabled ? 'true' : 'false');
-    btn.setAttribute('aria-label', api.enabled ? 'Turn sound off' : 'Turn sound on');
-    btn.classList.toggle('is-on', api.enabled);
     document.documentElement.classList.toggle('sound-on', api.enabled);
   }
 
@@ -182,20 +176,23 @@
     paint();
   }
 
-  if (btn) {
-    btn.addEventListener('click', function () { enable(!api.enabled); });
+  /* There is no global mute switch any more. Pressing play on a demo is
+     the gesture a browser wants before it will make a sound, so that is
+     the gesture that turns the sound on. */
+  document.addEventListener('click', function (e) {
+    if (api.enabled) return;
+    var t = e.target.closest && e.target.closest('[data-replay],[data-wrong]');
+    if (t) enable(true);
+  }, true);
 
-    /* a remembered preference still needs a gesture before a browser
-       will let anything out of the speakers */
-    if (saved()) {
-      var arm = function () {
-        window.removeEventListener('pointerdown', arm);
-        window.removeEventListener('keydown', arm);
-        enable(true);
-      };
-      window.addEventListener('pointerdown', arm);
-      window.addEventListener('keydown', arm);
-    }
+  if (saved()) {
+    var arm = function () {
+      window.removeEventListener('pointerdown', arm);
+      window.removeEventListener('keydown', arm);
+      enable(true);
+    };
+    window.addEventListener('pointerdown', arm);
+    window.addEventListener('keydown', arm);
   }
 
   document.addEventListener('visibilitychange', function () {

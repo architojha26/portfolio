@@ -46,10 +46,6 @@
     <a href="#contact">Contact</a>
   </nav>
   <div class="nav__actions">
-    <button id="soundToggle" class="icon-btn icon-btn--sound" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound">
-      <svg class="i-mute" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="m16 10 5 4m0-4-5 4"/></svg>
-      <svg class="i-wave" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.4 6.5a8 8 0 0 1 0 11"/></svg>
-    </button>
     <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch colour theme" title="Switch theme">
       <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
@@ -467,12 +463,8 @@
       <p class="panel__idx mono">01</p>
       <h3 class="panel__title">Knowing when a human is&nbsp;done</h3>
       <p class="panel__body">
-        The first problem in the stack, and the one I have spent the most time inside.
-        A pause is not an ending — people stop to think, to read a number off a card,
-        to tell a child to be quiet. Fire early and you talk over them; fire late and
-        the line feels dead. I build the voice-activity infrastructure, the
-        <strong>end-of-utterance and pause models</strong> that decide the moment, and the
-        barge-in path that gets the agent out of the way as soon as someone interrupts.
+        Deciding the moment someone has actually stopped talking. Fire early and you
+        talk over them; fire late and the line feels dead. <strong>Mine.</strong>
       </p>
       <ul class="chips">
         <li>VAD infrastructure</li><li>End-of-utterance models</li><li>Pause models</li><li>Barge-in</li><li>Endpointing</li>
@@ -483,12 +475,9 @@
       <p class="panel__idx mono">02</p>
       <h3 class="panel__title">Recognition, as a&nbsp;dependency</h3>
       <p class="panel__body">
-        This is the one stage I do not own, and I would rather say so. What I do own is
-        everything around it: partials that arrive out of order, a final transcript that
-        contradicts the partial you already started acting on, eight-kilohertz telephony
-        audio, and callers who begin a sentence in Hindi and finish it in English with an
-        account number in the middle. The pipeline has to stay correct and stay fast while
-        the text underneath it keeps changing its mind.
+        The one stage I don't own, and I'd rather say so. I own everything around it —
+        partials out of order, finals that contradict them, 8&nbsp;kHz audio, Hindi and
+        English in one sentence.
       </p>
       <ul class="chips">
         <li>Streaming partials</li><li>Telephony audio</li><li>Code-mixed input</li><li>Latency budget</li>
@@ -499,15 +488,8 @@
       <p class="panel__idx mono">03</p>
       <h3 class="panel__title">Training the model that&nbsp;decides</h3>
       <p class="panel__body">
-        The centre of my work. I <strong>fine-tune small language models and conversational
-        models</strong> for the job they actually have to do — LoRA when the task is narrow,
-        fuller training runs when it is not — and then self-host them in controlled
-        environments, trading inference cost against latency and reliability for workloads
-        that never stop. A big model that answers in two seconds is worse than a small one
-        that answers in four hundred milliseconds, which is most of the reason this work
-        exists. Transformers underneath, prompt systems that survive contact with real
-        callers, and the evaluation loop that tells you whether a change actually helped or
-        merely felt like it did.
+        The centre of my work. <strong>Small models, fine-tuned, self-hosted.</strong>
+        Two seconds loses the call. Four hundred milliseconds keeps it.
       </p>
       <ul class="chips">
         <li>SLM fine-tuning</li><li>Conversational models</li><li>Transformers</li><li>LoRA / PEFT</li><li>Training runs</li><li>Self-hosted inference</li><li>Evals</li>
@@ -518,11 +500,8 @@
       <p class="panel__idx mono">04</p>
       <h3 class="panel__title">Giving it a&nbsp;voice</h3>
       <p class="panel__body">
-        The caller hears the first syllable long before the sentence has finished
-        generating, so synthesis is chunked and streamed — time-to-first-audio matters far
-        more than how quickly the whole utterance renders. After that come the human
-        details: pacing, prosody, and how a date or a rupee amount should actually be said
-        out loud in each language.
+        Streamed in chunks, because the first syllable has to leave before the sentence
+        is finished. Then the human part: pacing, and how a rupee amount is said out loud.
       </p>
       <ul class="chips">
         <li>Streaming synthesis</li><li>Time-to-first-audio</li><li>Prosody &amp; pacing</li><li>Self-hosted</li>
@@ -533,11 +512,9 @@
       <p class="panel__idx mono">05</p>
       <h3 class="panel__title">Getting the call there at&nbsp;all</h3>
       <p class="panel__body">
-        None of the above matters if the call never connects — or if it connects a hundred
-        thousand times at once. I built Knowl's telephony on <strong>FreeSWITCH</strong> with
-        dynamic routing that took per-call cost down by 100%, and I work on how calls get
-        scheduled: who to dial, when, and at what concurrency, so the fleet stays busy
-        without melting anything downstream.
+        None of it matters if the call never connects. Built on <strong>FreeSWITCH</strong>,
+        with routing that took per-call cost down 100%, and the scheduling that keeps the
+        fleet busy without melting what is downstream.
       </p>
       <ul class="chips">
         <li>FreeSWITCH</li><li>SIP</li><li>Dynamic routing</li><li>Call scheduling</li><li>Concurrency</li><li>Observability</li>
@@ -565,42 +542,32 @@
       <li class="trn">
         <p class="trn__k mono">SFT</p>
         <p class="trn__n">Supervised fine-tuning</p>
-        <p class="trn__d">The base layer. Show the model transcripts of the conversation it is
-          supposed to be having, and it learns the shape of the job.</p>
+        <p class="trn__d">Show it the real conversations. It learns the shape of the job.</p>
       </li>
       <li class="trn">
         <p class="trn__k mono">LoRA</p>
         <p class="trn__n">Low-rank adaptation</p>
-        <p class="trn__d">Train a small set of adapter weights instead of the whole model.
-          Cheap enough to run often, which matters more than it sounds — the loop speed is
-          the thing that improves the model.</p>
+        <p class="trn__d">Adapters, not the whole model. Cheap enough to run often — and loop speed is what actually improves it.</p>
       </li>
       <li class="trn">
         <p class="trn__k mono">DPO</p>
         <p class="trn__n">Direct preference optimisation</p>
-        <p class="trn__d">Give it pairs — this reply was better than that one — and optimise
-          the preference directly. No separate reward model to train and keep honest, which
-          removes a whole class of failure.</p>
+        <p class="trn__d">Better reply, worse reply, optimise the gap. No reward model to keep honest.</p>
       </li>
       <li class="trn">
         <p class="trn__k mono">RLHF</p>
         <p class="trn__n">RL from human feedback</p>
-        <p class="trn__d">People rank the outputs, a reward model learns the ranking, and the
-          policy is trained against it. Expensive, because the people are the bottleneck.</p>
+        <p class="trn__d">People rank, a reward model learns the ranking. Expensive — the people are the bottleneck.</p>
       </li>
       <li class="trn">
         <p class="trn__k mono">RLAIF</p>
         <p class="trn__n">RL from AI feedback</p>
-        <p class="trn__d">The same loop with a model doing the judging against a written
-          rubric. Far cheaper, and it scales — as long as you keep checking the judge against
-          people, or you have only taught it to satisfy another model.</p>
+        <p class="trn__d">Same loop, a model judging. Cheap and it scales — until you stop checking the judge.</p>
       </li>
       <li class="trn">
         <p class="trn__k mono">RLVR</p>
         <p class="trn__n">RL with verifiable rewards</p>
-        <p class="trn__d">The best case: tasks where the answer can actually be checked, so
-          the reward is a fact rather than an opinion. Did it capture the right date? Did the
-          amount match? No judge to fool.</p>
+        <p class="trn__d">The answer can be checked. Right date? Right amount? No judge to fool.</p>
       </li>
     </ol>
   </div>
@@ -685,11 +652,8 @@
         <p class="demo__read mono" data-read="vad">&nbsp;</p>
       </div>
       <p class="demo__p">
-        Detection never gets a sentence — it gets the stream in slices a few tens of
-        milliseconds long and has to label each one. I own that layer. It runs on every
-        call the platform places, so it has to be cheap enough to be free, and right about
-        the quiet parts of loud rooms. Everything further down the chain inherits whatever
-        it decides.
+        Slices a few tens of milliseconds long, one bit each. Runs on every call, so it
+        has to be cheap enough to be free.
       </p>
     </article>
 
@@ -706,10 +670,8 @@
         <p class="demo__read mono" data-read="barge">&nbsp;</p>
       </div>
       <p class="demo__p">
-        The other half of turn-taking, and the half that is mostly plumbing. Stopping the
-        model is easy; stopping the audio already queued down the line is not. I built the
-        path that drops it and the bookkeeping that follows — whatever actually reached the
-        caller's ear is the only thing the next turn can assume they heard.
+        Stopping the model is easy. Stopping the audio already queued down the line is
+        not. I built the path that drops it.
       </p>
     </article>
 
@@ -727,11 +689,8 @@
         <p class="demo__read mono" data-read="eou">&nbsp;</p>
       </div>
       <p class="demo__p">
-        The one I am proudest of. Callers stop to think, to read a number off a card, to
-        tell someone in the room to be quiet — and a fixed silence timeout hears all of it
-        as the end of the sentence. Turn the sound on and press replay: listen to the agent
-        talk over someone who was only breathing. The end-of-utterance and pause models I
-        built read what came before the gap instead, and wait.
+        The one I'm proudest of. Press replay and <em>listen</em> to a timeout talk over
+        someone who was only breathing. My models wait.
       </p>
     </article>
 

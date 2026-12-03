@@ -19,6 +19,9 @@
   var WIDE = [-210, 46, 1386, 566];
 
   /* each beat: the line, and where the camera should be while it is said */
+  /* which object each beat is about, so it can be lit while it is said */
+  var FOCUS = [null, 'meter', null, 'terminal', 'line', 'terminal', 'phone', 'receipt', null];
+
   var CHAPTERS = [
     { id: 'story-01', cam: WIDE,
       text: "I'm Archit Ojha. I build voice agents. The kind that call you about a loan, and expect you to talk back." },
@@ -39,6 +42,11 @@
     { id: 'story-09', cam: WIDE,
       text: "That's the short version. The rest of this page is the long one. And if you're building something that has to answer right now, I'd like to hear about it." }
   ];
+
+  /* measured from the rendered clips — the silent cut holds each beat for
+     exactly as long as the spoken one would, so turning the sound on later
+     does not change the edit */
+  var HOLD = [6.69, 7.16, 5.49, 12.51, 8.75, 14.37, 15.23, 7.71, 8.12];
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,6 +78,15 @@
     if (r.width < 2 || r.height < 2) return b.slice();
     var want = r.width / r.height;
     var x = b[0], y = b[1], w = b[2], h = b[3];
+
+    /* In portrait, matching a landscape frame to a tall one leaves the
+       subject marooned in the middle of a lot of nothing. Tighten first,
+       so the push-in still reads as a push-in. */
+    if (want < 1 && w < 900) {
+      var k = 0.62, cx = x + w / 2, cy = y + h / 2;
+      w *= k; h *= k; x = cx - w / 2; y = cy - h / 2;
+    }
+
     var have = w / h;
     if (have < want) { var nw = h * want; x -= (nw - w) / 2; w = nw; }
     else             { var nh = w / want; y -= (nh - h) / 2; h = nh; }
@@ -96,12 +113,22 @@
       setBox(cam);
       if (p >= 1) moving = false;
     }
-    if (playing) {
-      var d = current && current.duration ? current.duration : 0;
-      var whole = ((idx + (d ? current.currentTime / d : 0)) / CHAPTERS.length) * 100;
-      fillEl.style.width = whole.toFixed(2) + '%';
+    if (playing && idx >= 0) {
+      var within;
+      if (silent) within = Math.min(1, (now - silentT0) / (HOLD[idx] * 1000));
+      else within = current && current.duration ? current.currentTime / current.duration : 0;
+      fillEl.style.width = (((idx + within) / CHAPTERS.length) * 100).toFixed(2) + '%';
     }
     raf = window.requestAnimationFrame(tick);
+  }
+
+  /* ── who is on camera ───────────────────────────────────── */
+  function light(name) {
+    if (!svg) return;
+    svg.querySelectorAll('.obj').forEach(function (g) {
+      g.classList.toggle('is-lit', !!name && g.dataset.obj === name);
+      g.classList.toggle('is-dim', !!name && g.dataset.obj !== name);
+    });
   }
 
   /* ── audio ──────────────────────────────────────────────── */
@@ -112,6 +139,8 @@
   }
 
   var idx = -1, playing = false, current = null;
+  var silent = false, silentTimer = null, silentT0 = 0;
+  var root = document.documentElement;
 
   function play(i) {
     if (i >= CHAPTERS.length) { finish(); return; }
@@ -121,18 +150,34 @@
     capEl.textContent = ch.text;
     numEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(CHAPTERS.length).padStart(2, '0');
     flyTo(ch.cam, i === 0 ? 900 : 1700);
+    light(FOCUS[i]);
+
+    if (silent) {
+      current = null;
+      silentT0 = performance.now();
+      window.clearTimeout(silentTimer);
+      silentTimer = window.setTimeout(function () {
+        if (playing && idx === i) play(i + 1);
+      }, HOLD[i] * 1000);
+      return;
+    }
 
     current = audioFor(ch.id);
     current.currentTime = 0;
     current.onended = function () { if (playing) play(i + 1); };
     var p = current.play();
     if (p && p.catch) p.catch(function () {
-      window.setTimeout(function () { if (playing && idx === i) play(i + 1); }, 5000);
+      /* refused — fall back to the silent edit rather than stalling */
+      silent = true;
+      root.classList.add('muted-cut');
+      play(i);
     });
   }
 
-  function start() {
-    if (playing) return;
+  function start(quiet, fromBeat) {
+    if (playing && !quiet) return;
+    silent = !!quiet;
+    root.classList.toggle('muted-cut', silent);
     playing = true;
     document.documentElement.classList.add('story-on');
     panel.hidden = false;
@@ -141,11 +186,12 @@
     /* the film plays on the desk, so put the desk in front of them */
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     /* film mode resizes the frame — wait a beat, then aim */
-    window.setTimeout(function () { if (playing) play(0); }, 260);
+    window.setTimeout(function () { if (playing) play(fromBeat || 0); }, 260);
   }
 
   function stop() {
     playing = false;
+    window.clearTimeout(silentTimer);
     if (current) { current.pause(); current.onended = null; }
     document.documentElement.classList.remove('story-on');
     btn.setAttribute('aria-pressed', 'false');
@@ -155,11 +201,13 @@
 
   function finish() {
     playing = false;
+    window.clearTimeout(silentTimer);
     if (current) { current.onended = null; }
     document.documentElement.classList.remove('story-on');
     btn.setAttribute('aria-pressed', 'false');
     capEl.textContent = 'That was the short version. Everything it mentioned is below.';
     fillEl.style.width = '100%';
+    light(null);
     flyTo(WIDE, 1400);
     window.setTimeout(function () {
       if (playing) return;
@@ -169,7 +217,36 @@
     }, 2600);
   }
 
-  btn.addEventListener('click', function () { playing ? stop() : start(); });
+  btn.addEventListener('click', function () { playing ? stop() : start(false); });
+
+  /* a silent cut can be turned up at any point, and resumes from the beat
+     you are already watching */
+  var soundBtn = document.createElement('button');
+  soundBtn.type = 'button';
+  soundBtn.className = 'story__sound mono';
+  soundBtn.innerHTML = '<span aria-hidden="true">\u25C2)</span> with sound';
+  soundBtn.addEventListener('click', function () {
+    var at = Math.max(0, idx);
+    stop();
+    start(false, at);
+  });
+  panel.querySelector('.story__row').insertBefore(soundBtn, stopEl);
+
+  /* SCENE 00 hands over to the film */
+  function openWith() {
+    if (playing || reduce) return;
+    start(true, 0);
+  }
+  if (document.documentElement.classList.contains('shot')) window.setTimeout(openWith, 500);
+  else {
+    var watch = new MutationObserver(function () {
+      if (document.documentElement.classList.contains('shot')) {
+        watch.disconnect();
+        window.setTimeout(openWith, 500);
+      }
+    });
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
   if (stopEl) stopEl.addEventListener('click', stop);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && playing) stop(); });
   document.addEventListener('visibilitychange', function () {

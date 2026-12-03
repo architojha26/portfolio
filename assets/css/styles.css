@@ -2418,3 +2418,82 @@ svg.desk .obj{ transition:transform .5s cubic-bezier(.22,1,.36,1); }
   .spatial svg.desk{ opacity:.34; }
   .scene{ position:relative; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   THE FILM IS THE PAGE
+   It opens on the shutter and runs itself. Sound is one tap away
+   and resumes from the beat you are already watching.
+   ═══════════════════════════════════════════════════════════ */
+.story__sound{
+  flex:none; margin-left:auto;
+  border:1px solid var(--accent); color:var(--accent);
+  background:var(--accent-sft);
+  border-radius:0; padding:7px 13px;
+  font-size:.6rem; letter-spacing:.16em; text-transform:uppercase;
+  transition:background .2s, color .2s;
+}
+.story__sound:hover{ background:var(--accent); color:var(--accent-ink); }
+html:not(.muted-cut) .story__sound{ display:none; }
+.story__stop{ margin-left:0; }
+
+/* while it runs, nothing competes with the frame */
+.story-on .hero__inner, .story-on .scenes{ opacity:0 !important; pointer-events:none; }
+
+/* ── pieces that move in and out of the frame ─────────────── */
+/* Each object drifts on its own clock and at its own depth, so the
+   frame is never a still photograph with a camera over it. */
+@keyframes driftA{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(-5px,-7px) } }
+@keyframes driftB{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(6px,-4px) } }
+@keyframes driftC{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(-3px,5px) } }
+.story-on svg.desk [data-obj="meter"]   { animation:driftA 17s ease-in-out infinite; }
+.story-on svg.desk [data-obj="iit"]     { animation:driftB 21s ease-in-out infinite; }
+.story-on svg.desk [data-obj="terminal"]{ animation:driftC 19s ease-in-out infinite; }
+.story-on svg.desk [data-obj="gpu"]     { animation:driftB 23s ease-in-out infinite; }
+.story-on svg.desk [data-obj="chai"]    { animation:driftA 15s ease-in-out infinite; }
+
+/* the beat being spoken is lit; everything else recedes */
+.story-on svg.desk .obj{ transition:opacity .9s var(--ease), filter .9s var(--ease); }
+.story-on svg.desk .obj.is-dim{ opacity:.26; }
+.story-on svg.desk .obj.is-lit{ filter:drop-shadow(0 0 26px rgba(255,59,29,.5)); }
+
+/* ── the phone gets the film, not a list ──────────────────── */
+@media (max-width: 860px){
+  .spatial svg.desk{ height:100vh; top:0; bottom:auto; opacity:1; }
+  .spatial.in-room svg.desk{ opacity:.2; }
+  .spatial .hero{
+    position:fixed; inset:auto 0 0 0; top:auto;
+    height:auto; max-height:72vh; overflow-y:auto;
+    background:linear-gradient(180deg, transparent, var(--ink) 18%);
+    padding-top:12vh;
+  }
+  .spatial .hero::before{ content:none; }
+  .story-on .spatial .hero{ opacity:0; }
+  .story__row{ flex-wrap:wrap; }
+  .story__sound{ margin-left:0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .story-on svg.desk .obj{ animation:none !important; }
+}
+
+/* ── the transport bar, on a phone ────────────────────────── */
+@media (max-width: 860px){
+  .story{ bottom:0; }
+  .story-on .story{ bottom:7vh; }
+  .story__row{
+    display:grid; grid-template-columns:auto 1fr auto;
+    grid-template-areas:"cap cap cap" "n sound stop";
+    gap:10px 12px; padding:12px var(--pad) 14px; align-items:center;
+  }
+  .story__cap{
+    grid-area:cap; width:auto; order:0;
+    font-size:.92rem; line-height:1.35;
+    max-height:4.1em; overflow:hidden;
+  }
+  .story__n{ grid-area:n; }
+  .story__sound{ grid-area:sound; justify-self:start; margin:0; padding:8px 12px; }
+  .story__stop{ grid-area:stop; justify-self:end; }
+}
+/* the same grid keeps the caption honest on a desktop too */
+@media (min-width: 861px){
+  .story__cap{ max-height:3.2em; overflow:hidden; }
+}
