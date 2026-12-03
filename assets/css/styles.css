@@ -1195,3 +1195,131 @@ a.card:hover::after{ opacity:1; }
 .edu__t{ font-family:var(--ff-mono); font-size:.88rem; letter-spacing:-.005em; }
 .foot{ border-top:1px solid var(--line); }
 .foot__r{ color:var(--dim); }
+
+/* ═══════════════════════════════════════════════════════════
+   THE SCRUB — scrolling the hero runs the turn
+
+   The section is tall; the stage inside it is sticky. Scroll
+   distance through the track is the conversational turn, so the
+   reader is not watching the latency budget, they are spending it.
+   ═══════════════════════════════════════════════════════════ */
+/* `clip` instead of `hidden`: hidden makes body a scroll container
+   and sticky stops tracking the viewport. */
+body{ overflow-x:clip; }
+
+.scrub{ position:relative; height:300vh; }
+.scrub__pin{
+  position:sticky; top:0;
+  min-height:100vh;
+  display:flex; flex-direction:column; justify-content:center;
+  overflow:hidden;
+}
+.hero{ padding-block:0; }
+
+/* hero copy recedes as the turn takes the stage */
+.hero__inner{
+  opacity:var(--heroOpacity, 1);
+  transform:translateY(var(--heroY, 0px));
+  transition:opacity .12s linear, transform .12s linear;
+  will-change:opacity, transform;
+}
+.turn{
+  transform:translateY(var(--turnY, 0px));
+  transition:transform .12s linear;
+  will-change:transform;
+}
+
+/* the cue, which goes away the moment it has been understood */
+.scrub__cue{
+  position:absolute; left:var(--pad); bottom:26px;
+  display:flex; align-items:center; gap:12px;
+  color:var(--dim); font-size:.6rem;
+  opacity:var(--cueOpacity, 1);
+  transition:opacity .4s var(--ease);
+  pointer-events:none;
+}
+.scrub__cueBar{
+  display:block; width:74px; height:2px; background:var(--line); overflow:hidden;
+}
+.scrub__cueBar i{
+  display:block; height:100%; width:var(--cueFill, 0%);
+  background:var(--accent); box-shadow:var(--glow);
+}
+
+/* a scope cursor: a crosshair with a readout, because this is an instrument */
+.xhair{
+  position:fixed; inset:0; z-index:90; pointer-events:none;
+  opacity:0; transition:opacity .25s var(--ease);
+}
+.xhair.is-on{ opacity:1; }
+.xhair__v, .xhair__h{ position:absolute; background:var(--line-2); }
+.xhair__v{ top:0; bottom:0; width:1px; }
+.xhair__h{ left:0; right:0; height:1px; }
+.xhair__r{
+  position:absolute; font-family:var(--ff-mono); font-size:.58rem;
+  letter-spacing:.1em; color:var(--accent); text-shadow:var(--glow-soft);
+  padding:2px 5px; transform:translate(10px, 10px);
+  background:color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+/* boot: the screen comes up the way a screen comes up */
+@keyframes bootFade{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes bootSweep{
+  0%{ transform:scaleX(0); transform-origin:left; opacity:1 }
+  70%{ transform:scaleX(1); transform-origin:left; opacity:1 }
+  100%{ transform:scaleX(1); opacity:0 }
+}
+.boot{
+  position:fixed; left:0; right:0; top:50%; height:2px; z-index:95;
+  background:var(--accent); box-shadow:var(--glow);
+  animation:bootSweep .9s var(--ease) forwards;
+  pointer-events:none;
+}
+.booting .scrub__pin{ animation:bootFade .7s .25s var(--ease) backwards; }
+
+@media (max-width: 860px){
+  .scrub{ height:240vh; }
+  .xhair{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .scrub{ height:auto; }
+  .scrub__pin{ position:static; min-height:0; }
+  .hero__inner, .turn{ opacity:1 !important; transform:none !important; }
+  .boot{ display:none; }
+  .scrub__cue{ display:none; }
+}
+
+/* ── the pinned stage has to fit the viewport, or it cannot stick ── */
+.scrub__pin{ height:100vh; min-height:0; }
+.scrub__pin .hero{ padding-top:clamp(28px,4vh,56px); padding-bottom:0; }
+.scrub__pin .hero__name{ font-size:clamp(2.1rem, 7vw, 5rem); margin-bottom:clamp(14px,2vh,26px); }
+.scrub__pin .hero__lede{ font-size:clamp(1.15rem, 2.5vw, 1.7rem); margin-bottom:clamp(10px,1.4vh,18px); }
+.scrub__pin .hero__sub{ margin-bottom:clamp(16px,2.4vh,30px); }
+.scrub__pin .eyebrow{ margin-bottom:clamp(12px,2vh,24px); }
+.scrub__pin .turn{ margin-top:clamp(16px,2.6vh,38px); }
+.scrub__pin .turn__canvasWrap{ height:clamp(72px, 9vh, 120px); }
+.scrub__pin .turn__script{ min-height:0; padding:11px 14px; }
+.scrub__pin .stage.is-live .stage__bar{ height:46px; }
+.scrub__pin .stage__bar{ height:36px; }
+
+/* short screens: the copy gives way first, the instrument stays */
+@media (max-height: 860px){
+  .scrub__pin .hero__sub{ display:none; }
+  .scrub__pin .hero__name{ font-size:clamp(1.9rem, 5.5vw, 3.6rem); }
+}
+@media (max-height: 620px){
+  .scrub__pin .hero__lede{ font-size:1.05rem; }
+  .scrub__pin .turn__cap, .scrub__pin .rail--bot{ display:none; }
+}
+
+/* narrow screens: the sub-copy and the caption go, the turn stays whole */
+@media (max-width: 860px){
+  .scrub__pin .hero__sub{ display:none; }
+  .scrub__pin .turn__cap{ display:none; }
+  .scrub__pin .turn{ margin-top:clamp(12px,2vh,22px); }
+  .scrub__pin .turn__canvasWrap{ height:clamp(62px, 8vh, 94px); }
+  .scrub__pin .rail{ padding:5px 9px; }
+  .scrub__pin .stage__bar{ height:28px; }
+  .scrub__pin .stage.is-live .stage__bar{ height:36px; }
+  .scrub__pin .hero__cta{ gap:9px; }
+}

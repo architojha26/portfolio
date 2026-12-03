@@ -60,7 +60,9 @@
 <main id="main">
 
 <!-- ───────────────────────── HERO ───────────────────────── -->
-<section class="hero" id="top">
+<section class="scrub" id="top">
+  <div class="scrub__pin">
+  <div class="hero">
   <div class="hero__inner">
 
     <p class="eyebrow reveal">
@@ -94,7 +96,7 @@
   <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
     <figcaption class="turn__cap" id="turnCap">
       <span class="mono">one conversational turn &nbsp;·&nbsp; running live</span>
-      <span class="turn__hint mono">every stage below is clickable &darr;</span>
+      <span class="turn__hint mono">click a stage to scrub to it</span>
     </figcaption>
 
     <p class="rail rail--top mono"><span>CH1 · CALLER</span><span>CH2 · AGENT</span><span class="rail__run">● RUN</span></p>
@@ -131,6 +133,13 @@
 
     <p class="rail rail--bot mono"><span>HUMAN STOPS SPEAKING</span><span class="turn__arrow" aria-hidden="true"></span><span>AGENT STARTS SPEAKING</span></p>
   </figure>
+
+    <p class="scrub__cue mono" id="scrubCue">
+      <span>scroll to run the turn</span>
+      <span class="scrub__cueBar" aria-hidden="true"><i></i></span>
+    </p>
+  </div>
+  </div>
 </section>
 
 <!-- ───────────────────────── STACK ───────────────────────── -->

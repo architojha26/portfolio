@@ -268,11 +268,11 @@
     /* the hero track is a live readout of the running turn —
        clicking a stage takes you to the prose for it */
     tabs.forEach(function (tab, i) {
+      /* the hero track scrubs the turn to that stage (turn.js) and quietly
+         arms the matching panel for when the reader gets there */
       tab.addEventListener('click', function () {
         tabs.forEach(function (t2, n) { t2.classList.toggle('is-picked', n === i); });
         select(i, false);
-        var stack = document.getElementById('stack');
-        if (stack) stack.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         if (hint) hint.style.opacity = '0';
       });
     });
@@ -291,6 +291,79 @@
         select(j, true);
       });
     });
+  }
+
+  /* ── boot: the screen comes up ──────────────────────────── */
+  if (!reduce) {
+    root.classList.add('booting');
+    var sweep = document.createElement('div');
+    sweep.className = 'boot';
+    document.body.appendChild(sweep);
+    window.setTimeout(function () {
+      sweep.remove();
+      root.classList.remove('booting');
+    }, 1000);
+  }
+
+  /* ── scope cursor ───────────────────────────────────────── */
+  /* A crosshair with a readout. On an instrument the pointer tells you
+     where you are, so here it reads the position as a share of the page
+     and of the turn. Pointer devices only — it is meaningless on touch. */
+  if (!reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var xh = document.createElement('div');
+    xh.className = 'xhair';
+    xh.setAttribute('aria-hidden', 'true');
+    xh.innerHTML = '<span class="xhair__v"></span><span class="xhair__h"></span><span class="xhair__r mono"></span>';
+    document.body.appendChild(xh);
+
+    var xv = xh.querySelector('.xhair__v');
+    var xhz = xh.querySelector('.xhair__h');
+    var xr = xh.querySelector('.xhair__r');
+    var mx = 0, my = 0, pending = false;
+
+    function paintX() {
+      pending = false;
+      xv.style.left = mx + 'px';
+      xhz.style.top = my + 'px';
+      xr.style.left = mx + 'px';
+      xr.style.top = my + 'px';
+
+      /* inside the hero track the useful number is how far through the
+         turn you are; everywhere else it is where you are on the page */
+      var track = document.querySelector('.scrub');
+      var pin = document.querySelector('.scrub__pin');
+      var label, pct;
+
+      if (track && pin) {
+        var span = track.offsetHeight - pin.offsetHeight;
+        var into = -track.getBoundingClientRect().top;
+        if (span > 0 && into >= 0 && into <= span) {
+          pct = (into / span) * 100;
+          label = 'TURN';
+        }
+      }
+      if (label === undefined) {
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        pct = (window.scrollY / max) * 100;
+        label = 'PAGE';
+      }
+
+      xr.textContent = label + ' ' + String(Math.round(pct)).padStart(2, '0') + '%  ' +
+                       String(Math.round((mx / window.innerWidth) * 100)).padStart(2, '0') + ',' +
+                       String(Math.round((my / window.innerHeight) * 100)).padStart(2, '0');
+    }
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      xh.classList.add('is-on');
+      if (!pending) { pending = true; window.requestAnimationFrame(paintX); }
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', function () { xh.classList.remove('is-on'); });
+    window.addEventListener('scroll', function () {
+      if (!pending && xh.classList.contains('is-on')) { pending = true; window.requestAnimationFrame(paintX); }
+    }, { passive: true });
   }
 
   /* ── misc ───────────────────────────────────────────────── */
