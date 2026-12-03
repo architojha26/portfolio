@@ -1822,3 +1822,203 @@ svg.desk .tag line, svg.desk .tag circle{ stroke:var(--i-orange); fill:var(--i-o
 /* the pinned turn should not leave a hole above itself */
 #how .scrub{ height:230vh; }
 #how .scrub__pin{ justify-content:flex-start; padding-top:clamp(20px,9vh,90px); }
+
+/* ═══════════════════════════════════════════════════════════
+   THE ROOM IS ALIVE
+   Someone is sitting there, the light is doing something, and
+   everything on the desk throws what it should throw.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── what things throw ────────────────────────────────────── */
+svg.desk .shadows ellipse{ fill:rgba(20,18,8,.22); }
+[data-theme="dark"] svg.desk .shadows ellipse{ fill:rgba(0,0,0,.55); }
+svg.desk .me-rim{ mix-blend-mode:multiply; opacity:.9; }
+[data-theme="dark"] svg.desk .me-rim{ mix-blend-mode:screen; opacity:.65; }
+
+/* ── he is breathing ──────────────────────────────────────── */
+@keyframes meBreathe{
+  0%,100%{ transform:translateY(0) scaleY(1); }
+  50%    { transform:translateY(-2.5px) scaleY(1.012); }
+}
+svg.desk .me-breathe{ transform-origin:-70px 470px; animation:meBreathe 5.2s ease-in-out infinite; }
+
+/* ── and every so often he looks up ───────────────────────── */
+@keyframes meLook{
+  0%,56%,100%{ transform:rotate(0deg) translateX(0); }
+  62%,74%    { transform:rotate(-7deg) translateX(5px); }
+  80%        { transform:rotate(-2deg) translateX(1px); }
+}
+svg.desk .me-head{ transform-origin:-76px 362px; animation:meLook 13s ease-in-out infinite; }
+
+/* ── the typing hand ──────────────────────────────────────── */
+@keyframes meType{
+  0%,100%{ transform:translate(0,0); }
+  20%    { transform:translate(-5px,2px); }
+  45%    { transform:translate(3px,-1px); }
+  70%    { transform:translate(-2px,2px); }
+}
+svg.desk .me-arm{ animation:meType 1.9s ease-in-out infinite; }
+
+/* ── the lamp is not a perfectly steady lamp ──────────────── */
+@keyframes lampFlicker{
+  0%,92%,100%{ opacity:1 } 94%{ opacity:.78 } 96%{ opacity:1 } 97.5%{ opacity:.86 }
+}
+svg.desk [data-obj="lamp"] .body{ animation:lampFlicker 9s ease-in-out infinite; }
+
+/* ── the fan turns ────────────────────────────────────────── */
+@keyframes fanSpin{ to{ transform:rotate(360deg) } }
+svg.desk [data-obj="gpu"] .fan{ transform-origin:1030px 372px; animation:fanSpin 2.6s linear infinite; }
+
+/* ── the cord has weight ──────────────────────────────────── */
+@keyframes cordSway{
+  0%,100%{ transform:rotate(0deg) } 50%{ transform:rotate(1.4deg) }
+}
+svg.desk [data-obj="phone"] .glow{ transform-origin:604px 448px; animation:cordSway 6.4s ease-in-out infinite; }
+
+/* ── the receipt lifts at the corner ──────────────────────── */
+@keyframes paperLift{ 0%,100%{ transform:rotate(0deg) } 50%{ transform:rotate(-.9deg) } }
+svg.desk [data-obj="receipt"] .body{ transform-origin:522px 470px; animation:paperLift 8s ease-in-out infinite; }
+
+/* ── reaching for something stops the idle on it ──────────── */
+svg.desk .obj:hover .me-breathe,
+svg.desk .obj:hover .me-arm{ animation-play-state:paused; }
+svg.desk [data-obj="me"]:hover .me-head{ animation:none; transform:rotate(-9deg) translateX(6px); }
+
+@media (prefers-reduced-motion: reduce){
+  svg.desk .me-breathe, svg.desk .me-head, svg.desk .me-arm,
+  svg.desk [data-obj="lamp"] .body, svg.desk [data-obj="gpu"] .fan,
+  svg.desk [data-obj="phone"] .glow, svg.desk [data-obj="receipt"] .body{ animation:none; }
+}
+
+/* ── while the film runs ──────────────────────────────────── */
+/* Letterbox, and the page furniture gets out of the way. */
+.story-on .scrawl, .story-on .xhair, .story-on .nav__links{ opacity:0 !important; }
+.story-on .hero__inner{ opacity:.14; transition:opacity .6s var(--ease); }
+.story-on svg.desk{ max-height:none; }
+.story-on .hero{ min-height:100svh; }
+
+.story-on body::before, .story-on body::after{
+  content:""; position:fixed; left:0; right:0; height:7vh; z-index:108;
+  background:#0B0A06; pointer-events:none;
+  animation:barIn .5s var(--ease);
+}
+.story-on body::before{ top:0; }
+.story-on body::after{ bottom:0; }
+@keyframes barIn{ from{ transform:scaleY(0) } to{ transform:none } }
+.story-on body::before{ transform-origin:top; }
+.story-on body::after{ transform-origin:bottom; }
+.story-on .story{ bottom:7vh; }
+
+/* the camera needs the drawing to fill its frame, not sit in a letterbox */
+svg.desk{ preserveAspectRatio:none; }
+
+/* ═══════════════════════════════════════════════════════════
+   FILM MODE — the desk takes the whole screen
+   A close-up is only close if the frame is roughly the shape of
+   the thing. Letterboxed into a 3:1 strip, every push-in widened
+   back out to a wide shot. So for the duration, the drawing goes
+   full-bleed and the page waits.
+   ═══════════════════════════════════════════════════════════ */
+.story-on{ overflow:hidden; }
+.story-on svg.desk{
+  position:fixed; z-index:100;
+  top:7vh; left:0; width:100vw; height:86vh; max-height:none;
+  background:var(--ink);
+}
+.story-on .hero__inner{ opacity:0; pointer-events:none; }
+.story-on .deskNote{ display:none; }
+.story-on .nav{ opacity:0; pointer-events:none; transition:opacity .4s var(--ease); }
+
+/* a slow drift under the cuts, so no frame is ever quite still */
+@keyframes filmDrift{
+  0%,100%{ transform:scale(1) translate(0,0) }
+  50%    { transform:scale(1.022) translate(-.5%, .4%) }
+}
+.story-on svg.desk{ animation:filmDrift 14s ease-in-out infinite; }
+
+/* a grade over the whole frame, because film has one */
+.story-on svg.desk::after{ content:none; }
+.film-grade{
+  position:fixed; inset:7vh 0; z-index:101; pointer-events:none;
+  opacity:0; transition:opacity .5s var(--ease);
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 48%, rgba(10,8,4,.42) 100%),
+    linear-gradient(180deg, rgba(255,210,0,.05), transparent 40%, rgba(43,63,255,.06));
+  mix-blend-mode:multiply;
+}
+[data-theme="dark"] .film-grade{ mix-blend-mode:screen; }
+.story-on .film-grade{ opacity:1; }
+
+@media (prefers-reduced-motion: reduce){ .story-on svg.desk{ animation:none; } }
+
+/* ═══════════════════════════════════════════════════════════
+   SELECTED WORK — an index that opens
+   ═══════════════════════════════════════════════════════════ */
+.index{ border-top:1px solid var(--line-2); }
+.idx{ border-bottom:1px solid var(--line); }
+.idx__row{
+  display:grid; width:100%; text-align:left;
+  grid-template-columns:46px minmax(0,1fr) 140px 92px 30px;
+  gap:clamp(10px,2.4vw,30px); align-items:baseline;
+  padding:clamp(18px,2.6vw,26px) 4px;
+  transition:padding-left .3s var(--ease), background .25s var(--ease);
+}
+.idx__row:hover{ padding-left:16px; background:var(--accent-sft); }
+.idx__n{ color:var(--accent); font-size:.74rem; }
+.idx__t{
+  font-family:var(--ff-display); font-variation-settings:"SOFT" 28,"WONK" 1;
+  font-weight:600; font-size:clamp(1.15rem,2.7vw,1.85rem); letter-spacing:-.025em;
+  line-height:1.12; color:var(--text);
+}
+.idx__r, .idx__y{ color:var(--dim); font-size:.68rem; }
+.idx__o{
+  justify-self:end; width:16px; height:16px; position:relative; align-self:center;
+}
+.idx__o::before, .idx__o::after{
+  content:""; position:absolute; inset:50% 0 auto 0; height:1.6px; background:var(--accent);
+  transition:transform .3s var(--ease);
+}
+.idx__o::after{ transform:rotate(90deg); }
+.idx__row[aria-expanded="true"] .idx__o::after{ transform:rotate(0deg); }
+.idx__row[aria-expanded="true"]{ background:var(--accent-sft); }
+
+.idx__case{
+  display:grid; gap:clamp(16px,2.4vw,26px);
+  grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr));
+  padding:4px 4px clamp(26px,3.4vw,38px);
+  animation:caseIn .4s var(--ease);
+}
+@keyframes caseIn{ from{ opacity:0; transform:translateY(-8px) } to{ opacity:1; transform:none } }
+.idx__case .chips, .idx__case .case__link{ grid-column:1 / -1; margin-top:-4px; }
+.case__k{ color:var(--accent); font-size:.64rem; margin-bottom:9px; }
+.case__v{ color:var(--muted); font-size:.92rem; line-height:1.55; }
+.case__link a{ font-family:var(--ff-mono); font-size:.72rem; color:var(--accent); border-bottom:1px solid currentColor; }
+
+@media (max-width: 760px){
+  .idx__row{ grid-template-columns:34px minmax(0,1fr) 24px; }
+  .idx__r, .idx__y{ grid-column:2; font-size:.62rem; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HOW I WORK
+   ═══════════════════════════════════════════════════════════ */
+.craft{ display:grid; gap:clamp(20px,3vw,34px); grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+.cft{ padding-top:20px; border-top:2px solid var(--accent); }
+.cft:nth-child(even){ transform:translateY(clamp(10px,2vw,26px)); }
+.cft__n{ color:var(--accent); font-size:.74rem; margin-bottom:12px; }
+.cft__t{
+  font-family:var(--ff-display); font-variation-settings:"SOFT" 28,"WONK" 1;
+  font-weight:600; font-size:1.12rem; letter-spacing:-.02em; line-height:1.2;
+  margin-bottom:10px; color:var(--text);
+}
+.cft__d{ color:var(--muted); font-size:.9rem; line-height:1.55; }
+
+/* ── copy the address without selecting it by hand ────────── */
+.copy{
+  margin-left:12px; padding:3px 9px; vertical-align:middle;
+  border:1px solid var(--line-2); border-radius:2px;
+  color:var(--dim); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase;
+  transition:color .2s, border-color .2s, background .2s;
+}
+.copy:hover{ color:var(--accent); border-color:var(--accent); }
+.copy.is-done{ color:var(--accent); border-color:var(--accent); background:var(--accent-sft); }

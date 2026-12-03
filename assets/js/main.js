@@ -366,6 +366,50 @@
     }, { passive: true });
   }
 
+  /* ── the work index opens ───────────────────────────────── */
+  document.querySelectorAll('.idx__row').forEach(function (row) {
+    var panelEl = document.getElementById(row.getAttribute('aria-controls'));
+    if (!panelEl) return;
+    row.addEventListener('click', function () {
+      var open = row.getAttribute('aria-expanded') === 'true';
+      /* one at a time — an index of everything open at once is a page */
+      document.querySelectorAll('.idx__row[aria-expanded="true"]').forEach(function (other) {
+        if (other === row) return;
+        other.setAttribute('aria-expanded', 'false');
+        var p2 = document.getElementById(other.getAttribute('aria-controls'));
+        if (p2) p2.hidden = true;
+      });
+      row.setAttribute('aria-expanded', open ? 'false' : 'true');
+      panelEl.hidden = open;
+    });
+  });
+
+  /* ── copy the address ───────────────────────────────────── */
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var text = b.dataset.copy;
+      var done = function () {
+        var was = b.textContent;
+        b.textContent = 'copied';
+        b.classList.add('is-done');
+        window.setTimeout(function () { b.textContent = was; b.classList.remove('is-done'); }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        /* older Safari, and anywhere the permission is refused */
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) {}
+        ta.remove();
+      }
+    });
+  });
+
   /* ── misc ───────────────────────────────────────────────── */
   var yr = document.getElementById('yr');
   if (yr) yr.textContent = String(new Date().getFullYear());

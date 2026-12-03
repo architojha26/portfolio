@@ -39,8 +39,9 @@
     <a href="#stack">Mine</a>
     <a href="#model">Model</a>
     <a href="#how">Built</a>
-    <a href="#work">Work</a>
-    <a href="#projects">Projects</a>
+    <a href="#work">Where</a>
+    <a href="#projects">Work</a>
+    <a href="#craft">Craft</a>
     <a href="#toolkit">Toolkit</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -95,9 +96,16 @@
   </div>
 
   <p class="scrawl scrawl--desk">everything here is clickable</p>
-  <svg class="desk" viewBox="30 46 1146 566" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A desk: terminal, handset, notebook, GPU, chai, receipt roll, wall meter and an IIT Indore pass.">
+  <svg class="desk" viewBox="-210 46 1386 566" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A desk: terminal, handset, notebook, GPU, chai, receipt roll, wall meter and an IIT Indore pass.">
 
   <defs>
+    <filter id="soft" x="-40%" y="-60%" width="180%" height="260%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2B3FFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#2B3FFF" stop-opacity=".30"/>
+    </linearGradient>
     <filter id="rough" x="-6%" y="-6%" width="112%" height="112%">
       <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="7" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
@@ -126,16 +134,68 @@
   </g>
   <ellipse cx="280" cy="452" rx="320" ry="56" fill="url(#pool)"/>
 
+  <!-- ══ THE PERSON AT IT ══ -->
+  <g class="obj person" data-obj="me" role="button" tabindex="0" aria-label="Archit, at the desk">
+    <g class="body">
+      <!-- chair back -->
+      <path class="ln" d="M-178 452 L-178 388 q0 -22 22 -22 l118 0 q22 0 22 22 l0 64" opacity=".45"/>
+      <g class="me-breathe">
+        <!-- shoulders -->
+        <path class="fill-d" d="M-196 470 q6 -62 56 -82 q36 -14 72 0 q50 20 56 82 Z"/>
+        <path class="ln-b" d="M-196 470 q6 -62 56 -82 q36 -14 72 0 q50 20 56 82" fill="none"/>
+        <!-- collar -->
+        <path class="ln" d="M-120 392 q36 26 72 0" opacity=".6"/>
+        <g class="me-head">
+          <!-- neck -->
+          <path class="fill-d" d="M-98 362 l44 0 l0 32 l-44 0 Z"/>
+          <path class="ln" d="M-98 362 l0 32 M-54 362 l0 32"/>
+          <!-- head, three-quarters away from us -->
+          <path class="fill-d" d="M-112 300 q0 -44 36 -44 q36 0 36 44 q0 46 -36 46 q-36 0 -36 -46 Z"/>
+          <path class="ln-b" d="M-112 300 q0 -44 36 -44 q36 0 36 44 q0 46 -36 46 q-36 0 -36 -46 Z" fill="none"/>
+          <!-- hair -->
+          <path class="fill-d" d="M-114 292 q-4 -52 38 -52 q42 0 38 52 q-10 -22 -38 -22 q-28 0 -38 22 Z"/>
+          <path class="ln-b" d="M-114 292 q-4 -52 38 -52 q42 0 38 52" fill="none"/>
+          <!-- ear -->
+          <path class="ln" d="M-44 302 q10 2 10 12 q0 10 -10 10" opacity=".7"/>
+        </g>
+      </g>
+      <!-- the monitor puts a cold edge on him -->
+      <path class="me-rim" d="M-196 470 q6 -62 56 -82 q36 -14 72 0 q50 20 56 82 Z" fill="url(#rim)"/>
+      <!-- the arm that does the typing -->
+      <g class="me-arm">
+        <path class="ln-b" d="M-44 430 q64 2 104 26 q28 18 66 20" fill="none"/>
+        <ellipse class="fill-d" cx="136" cy="478" rx="18" ry="10"/>
+        <ellipse class="ln-b" cx="136" cy="478" rx="18" ry="10" fill="none"/>
+      </g>
+    </g>
+    <g class="tag">
+      <line x1="-40" y1="282" x2="40" y2="246"/><circle cx="-40" cy="282" r="3"/>
+      <text x="48" y="250">that is me</text>
+    </g>
+    <rect class="hit" x="-200" y="236" width="230" height="240"/>
+  </g>
+
   <!-- ── wall + desk ───────────────────────────────────── -->
   <rect x="0" y="0" width="1200" height="452" fill="none"/>
   <!-- desk top -->
-  <path class="fill-w2" d="M64 452 L1136 452 L1180 500 L20 500 Z"/>
-  <path class="ln" d="M64 452 L1136 452 L1180 500 L20 500 Z"/>
+  <path class="fill-w2" d="M-170 452 L1136 452 L1180 500 L-214 500 Z"/>
+  <path class="ln" d="M-170 452 L1136 452 L1180 500 L-214 500 Z"/>
   <!-- desk lip -->
-  <path class="fill-w" d="M20 500 L1180 500 L1180 522 L20 522 Z"/>
-  <path class="ln" d="M20 500 L1180 500 L1180 522 L20 522 Z"/>
+  <path class="fill-w" d="M-214 500 L1180 500 L1180 522 L-214 522 Z"/>
+  <path class="ln" d="M-214 500 L1180 500 L1180 522 L-214 522 Z"/>
   <!-- legs -->
-  <path class="ln" d="M96 522 L96 606 M1104 522 L1104 606"/>
+  <path class="ln" d="M-150 522 L-150 606 M1104 522 L1104 606"/>
+
+  <!-- ══ WHAT EVERYTHING THROWS ══ -->
+  <g class="shadows" filter="url(#soft)" aria-hidden="true">
+    <ellipse cx="300" cy="462" rx="150" ry="13"/>
+    <ellipse cx="534" cy="458" rx="94"  ry="11"/>
+    <ellipse cx="754" cy="460" rx="86"  ry="10"/>
+    <ellipse cx="986" cy="460" rx="96"  ry="12"/>
+    <ellipse cx="1128" cy="456" rx="30" ry="8"/>
+    <ellipse cx="290" cy="500" rx="150" ry="10"/>
+    <ellipse cx="-70" cy="474" rx="132" ry="16"/>
+  </g>
 
   <!-- ══ TERMINAL ══ -->
   <g class="obj" data-obj="terminal" role="button" tabindex="0" aria-label="Training run" data-go="model">
@@ -238,8 +298,10 @@
       <path class="ln" d="M914 316 L914 426 M930 316 L930 426 M946 316 L946 426 M962 316 L962 426 M978 316 L978 426 M994 316 L994 426"/>
       <!-- fan -->
       <circle class="ln-b" cx="1030" cy="372" r="24" fill="none"/>
-      <circle class="ln" cx="1030" cy="372" r="8" fill="none"/>
-      <path class="ln" d="M1030 348 a24 24 0 0 1 20 36 M1030 396 a24 24 0 0 1 -20 -36"/>
+      <g class="fan">
+        <circle class="ln" cx="1030" cy="372" r="8" fill="none"/>
+        <path class="ln" d="M1030 348 a24 24 0 0 1 20 36 M1030 396 a24 24 0 0 1 -20 -36"/>
+      </g>
       <!-- pcie tab -->
       <path class="ln" d="M900 442 L1066 442 L1066 452 L900 452 Z"/>
     </g>
@@ -804,48 +866,161 @@
 <!-- ───────────────────────── PROJECTS ───────────────────────── -->
 <section class="section" id="projects">
   <div class="section__head reveal">
-    <p class="kicker mono">06 — Selected projects</p>
+    <p class="kicker mono">06 — Selected work</p>
     <h2 class="section__title" data-lines>Things I made to find&nbsp;out</h2>
+    <p class="section__dek">An index. Open one.</p>
   </div>
 
-  <div class="grid-cards">
-    <a class="card reveal" href="https://github.com/architojha26/appointment-agent" target="_blank" rel="noopener">
-      <p class="card__tag mono">Python · LLM agent</p>
-      <h3 class="card__title">Appointment Agent</h3>
-      <p class="card__body">
-        A conversational agent that books appointments end-to-end, with a frontend to drive it —
-        a small, self-contained version of the loop I work on at scale: understand, decide, act, confirm.
-      </p>
-      <span class="card__link mono">github <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
+  <ol class="index">
+    <li class="idx reveal">
+      <button class="idx__row" type="button" aria-expanded="false" aria-controls="case-1">
+        <span class="idx__n mono">01</span>
+        <span class="idx__t">Knowl voice platform</span>
+        <span class="idx__r mono">ML engineer</span>
+        <span class="idx__y mono">2025—</span>
+        <span class="idx__o" aria-hidden="true"></span>
+      </button>
+      <div class="idx__case" id="case-1" hidden>
+        <div class="case">
+          <p class="case__k mono">The problem</p>
+          <p class="case__v">Half a million calls a day, and a stack assembled out of other people's
+            parts. Every new language, every new client and every bad trunk was a seam that could
+            tear, and nobody could say which one would go first.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">What I did</p>
+          <p class="case__v">Built the turn-taking — voice activity, end-of-utterance and pause
+            models — and the telephony under it on FreeSWITCH. Fine-tuned the small models that
+            carry the conversation, and self-hosted them. Designed how calls get scheduled so the
+            fleet stays busy without flattening anything downstream.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">Outcome</p>
+          <p class="case__v">Around ten million calls a day, up twentyfold. A hundred percent
+            dynamic cost reduction on telephony.</p>
+        </div>
+        <ul class="chips"><li>FreeSWITCH</li><li>LoRA / DPO</li><li>Self-hosted</li><li>Scheduling</li><li>Concurrency</li></ul>
+      </div>
+    </li>
 
-    <a class="card reveal" data-delay="1" href="https://github.com/architojha26/Real-State-Price-Prediction-Project" target="_blank" rel="noopener">
-      <p class="card__tag mono">Python · Machine learning · 2021</p>
-      <h3 class="card__title">Real Estate Price Prediction</h3>
-      <p class="card__body">
-        Built from scratch: web scraping, data engineering, exploratory analysis, then linear and
-        support-vector regression to predict housing prices across the New York tri-state area.
-      </p>
-      <span class="card__link mono">github <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
+    <li class="idx reveal" data-delay="1">
+      <button class="idx__row" type="button" aria-expanded="false" aria-controls="case-2">
+        <span class="idx__n mono">02</span>
+        <span class="idx__t">Appointment Agent</span>
+        <span class="idx__r mono">Solo</span>
+        <span class="idx__y mono">2025</span>
+        <span class="idx__o" aria-hidden="true"></span>
+      </button>
+      <div class="idx__case" id="case-2" hidden>
+        <div class="case">
+          <p class="case__k mono">The problem</p>
+          <p class="case__v">The whole conversational loop — understand, decide, act, confirm — is
+            hard to reason about at ten million calls. So I built the smallest honest version of it
+            I could, where every part is visible at once.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">What I did</p>
+          <p class="case__v">An agent that books appointments end to end, with a frontend to drive
+            it and watch what it decided and why.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">Outcome</p>
+          <p class="case__v">A sandbox for the failure modes that are expensive to find in
+            production.</p>
+        </div>
+        <ul class="chips"><li>Python</li><li>LLM agent</li><li>Tool calling</li></ul>
+        <p class="case__link"><a href="https://github.com/architojha26/appointment-agent" target="_blank" rel="noopener">github.com/architojha26/appointment-agent &rarr;</a></p>
+      </div>
+    </li>
 
-    <div class="card card--static reveal" data-delay="2">
-      <p class="card__tag mono">Materials science · 2021–22</p>
-      <h3 class="card__title">Metal-oxide films for heavy-metal ion detection</h3>
-      <p class="card__body">
-        B.Tech thesis under Dr. Ajay Kr. Kushwaha at IIT Indore. Chromium-ion detection on
-        TiO₂-based electrodes down to the limit set by the WHO — high electron mobility and a
-        suitable band gap make for efficient extraction and transport.
-      </p>
-      <span class="card__link mono">IIT Indore</span>
-    </div>
+    <li class="idx reveal" data-delay="2">
+      <button class="idx__row" type="button" aria-expanded="false" aria-controls="case-3">
+        <span class="idx__n mono">03</span>
+        <span class="idx__t">NCR analytics &amp; the BI chatbot</span>
+        <span class="idx__r mono">SDE I</span>
+        <span class="idx__y mono">2022—24</span>
+        <span class="idx__o" aria-hidden="true"></span>
+      </button>
+      <div class="idx__case" id="case-3" hidden>
+        <div class="case">
+          <p class="case__k mono">The problem</p>
+          <p class="case__v">Retail managers had a warehouse full of answers and no way to ask it
+            anything without a analyst in the middle.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">What I did</p>
+          <p class="case__v">Sales and loyalty dashboards on BigQuery with custom JavaScript
+            visualisations extending Looker, cloud functions for POS updates and link-based digital
+            receipts, and a Dialogflow chatbot that reached the warehouse through webhooks so
+            people could just ask.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">Outcome</p>
+          <p class="case__v">Sales up 9%, cashier discrepancies down 20%, UX rating up 30%, paper
+            receipts down 40%. Top ten at the Asia-Pacific NCR Hackathon.</p>
+        </div>
+        <ul class="chips"><li>BigQuery</li><li>Looker / LookML</li><li>Dialogflow</li><li>GCP</li></ul>
+      </div>
+    </li>
+
+    <li class="idx reveal" data-delay="3">
+      <button class="idx__row" type="button" aria-expanded="false" aria-controls="case-4">
+        <span class="idx__n mono">04</span>
+        <span class="idx__t">Metal-oxide films for heavy-metal detection</span>
+        <span class="idx__r mono">B.Tech thesis</span>
+        <span class="idx__y mono">2021—22</span>
+        <span class="idx__o" aria-hidden="true"></span>
+      </button>
+      <div class="idx__case" id="case-4" hidden>
+        <div class="case">
+          <p class="case__k mono">The problem</p>
+          <p class="case__v">Detecting chromium in water down to the limit the WHO sets, cheaply
+            enough to be worth doing.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">What I did</p>
+          <p class="case__v">TiO₂-based electrodes, under Dr. Ajay Kr. Kushwaha at IIT Indore —
+            high electron mobility and a suitable band gap make for efficient extraction and
+            transport.</p>
+        </div>
+        <div class="case">
+          <p class="case__k mono">Outcome</p>
+          <p class="case__v">Detection to the WHO limit. Also: the habit of chasing a number until
+            it moves, which turned out to transfer.</p>
+        </div>
+        <ul class="chips"><li>Materials science</li><li>Electrochemistry</li><li>IIT Indore</li></ul>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── CRAFT ───────────────────────── -->
+<section class="section" id="craft">
+  <div class="section__head reveal">
+    <p class="kicker mono">07 — How I work</p>
+    <h2 class="section__title" data-lines>Chase the number until it&nbsp;moves</h2>
   </div>
+
+  <ol class="craft reveal">
+    <li class="cft"><p class="cft__n mono">i</p><p class="cft__t">Measure the thing that hurts first.</p>
+      <p class="cft__d">On a call the thing that hurts is the pause. Everything I build gets judged
+        against it, including the things I was proud of.</p></li>
+    <li class="cft"><p class="cft__n mono">ii</p><p class="cft__t">Smaller, trained, beats bigger.</p>
+      <p class="cft__d">A model that answers in four hundred milliseconds is worth more than one
+        that answers better in two seconds — on a phone, nobody waits to find out.</p></li>
+    <li class="cft"><p class="cft__n mono">iii</p><p class="cft__t">Own the seams.</p>
+      <p class="cft__d">Most outages are not in a component, they are between two of them. I would
+        rather build the boring middle than integrate around it.</p></li>
+    <li class="cft"><p class="cft__n mono">iv</p><p class="cft__t">Say what isn't mine.</p>
+      <p class="cft__d">Recognition isn't my work. Saying so costs nothing and makes the rest of
+        the claims worth something.</p></li>
+  </ol>
 </section>
 
 <!-- ───────────────────────── TOOLKIT ───────────────────────── -->
 <section class="section" id="toolkit">
   <div class="section__head reveal">
-    <p class="kicker mono">07 — Toolkit</p>
+    <p class="kicker mono">08 — Toolkit</p>
     <h2 class="section__title" data-lines>What I reach&nbsp;for</h2>
   </div>
 
@@ -884,7 +1059,7 @@
 <!-- ───────────────────────── SIGNALS ───────────────────────── -->
 <section class="section section--tight" id="signals">
   <div class="section__head reveal">
-    <p class="kicker mono">08 — Signals</p>
+    <p class="kicker mono">09 — Signals</p>
     <h2 class="section__title" data-lines>Receipts</h2>
   </div>
 
@@ -912,13 +1087,15 @@
 <!-- ───────────────────────── CONTACT ───────────────────────── -->
 <section class="section contact section--field" id="contact">
   <div class="contact__inner reveal">
-    <p class="kicker mono">09 — Contact</p>
+    <p class="kicker mono">10 — Contact</p>
     <h2 class="contact__title" data-lines>If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
 
     <div class="contact__links">
       <a class="clink" href="mailto:ojhaarchit26@gmail.com">
         <span class="clink__k mono">Email</span>
-        <span class="clink__v">ojhaarchit26@gmail.com</span>
+        <span class="clink__v">ojhaarchit26@gmail.com
+          <button class="copy mono" type="button" data-copy="ojhaarchit26@gmail.com">copy</button>
+        </span>
         <span class="clink__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"/></svg></span>
       </a>
       <a class="clink" href="https://www.linkedin.com/in/architojha/" target="_blank" rel="noopener">
@@ -942,6 +1119,7 @@
 
 </main>
 
+<div class="film-grade" aria-hidden="true"></div>
 <div class="story" id="storyBar" hidden role="region" aria-label="Narrated tour">
   <div class="story__track" aria-hidden="true"><span class="story__fill"></span></div>
   <div class="story__row">
