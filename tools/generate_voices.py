@@ -51,6 +51,10 @@ LINES = [
 # One file per beat. The site times each chapter to its clip's real duration,
 # so the visuals land on the sentence rather than near it — which is only
 # possible if the beats are separate renders.
+#
+# KEEP IN SYNC: these lines are duplicated as captions in assets/js/story.js.
+# If you change what the page says, change the line here and re-render, or the
+# voice will be telling a different story from the one on screen.
 STORY = [
     ("story-01", "I'm Archit Ojha. I build voice agents. The kind that call you "
                  "about a loan, and expect you to talk back."),
@@ -157,19 +161,16 @@ def main():
     print("Reload the site — it picks them up automatically.")
 
 
+# Pinned deliberately. Picking "the first male English voice" off the API meant
+# the narrator could change identity between runs, which is not a thing a person
+# does. Override with CARTESIA_NARRATOR_VOICE if you want a different one, but
+# then re-render all nine beats — half the story in one voice and half in
+# another is worse than either.
+NARRATOR = "6385d6e7-e385-4693-b2b6-c76260452d71"   # male, English
+
+
 def pick_narrator(cred):
-    """An English voice for the narration. Archit is male, so prefer one."""
-    try:
-        data = json.loads(req("/voices", cred).read())
-    except Exception:
-        return None
-    items = data.get("data", data) if isinstance(data, dict) else data
-    eng = [v for v in items if (v.get("language") or "").startswith("en")] or items
-    masc = [v for v in eng if (v.get("gender") or "").lower() == "male"]
-    pool = masc or eng
-    if not pool:
-        sys.exit("No English voice found. Set CARTESIA_NARRATOR_VOICE and run again.")
-    return pool[0]["id"]
+    return NARRATOR
 
 
 def render(cred, model, lines, language, voices):

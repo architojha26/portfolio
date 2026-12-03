@@ -162,6 +162,33 @@
     setBox(cam);
   }, { passive: true });
 
+  /* ── the phone gets a scene list, because a 2.45:1 drawing in a
+        portrait frame is a strip nobody can hit ───────────────── */
+  var LABELS = {
+    meter:'Scale', terminal:'The model', phone:'What I built', line:'What I own',
+    receipt:'Where I\'ve been', iit:'Signals', chai:'How I work', me:'Selected work',
+    gpu:'Toolkit'
+  };
+  var PHONE_ORDER = ['meter','line','terminal','phone','me','receipt','chai','gpu','iit'];
+
+  var list = document.createElement('nav');
+  list.className = 'scenes';
+  list.setAttribute('aria-label', 'Scenes');
+  PHONE_ORDER.forEach(function (key, i) {
+    var r = ROUTES[key];
+    if (!r || !document.getElementById(r.to)) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scene';
+    b.innerHTML = '<span class="scene__n mono">SCENE ' + String(i + 1).padStart(2, '0') + '</span>' +
+                  '<span class="scene__t">' + LABELS[key] + '</span>' +
+                  '<span class="scene__go mono" aria-hidden="true">&rarr;</span>';
+    b.addEventListener('click', function () { open(r.to, r.cam); });
+    list.appendChild(b);
+  });
+  var heroInner = document.querySelector('.hero__inner');
+  if (heroInner && heroInner.parentNode) heroInner.parentNode.insertBefore(list, heroInner.nextSibling);
+
   root.classList.add('spatial');
 
   /* the frame is only the right shape once the one-screen CSS has
