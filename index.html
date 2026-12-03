@@ -60,9 +60,7 @@
 <main id="main">
 
 <!-- ───────────────────────── HERO ───────────────────────── -->
-<section class="scrub" id="top">
-  <div class="scrub__pin">
-  <div class="hero">
+<section class="hero" id="top">
   <div class="hero__inner">
 
     <p class="eyebrow reveal">
@@ -96,54 +94,231 @@
     </div>
   </div>
 
-  <!-- ── the turn: a live conversational round-trip ── -->
-  <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
-    <figcaption class="turn__cap" id="turnCap">
-      <span class="mono">one conversational turn &nbsp;·&nbsp; running live</span>
-      <span class="turn__hint mono">click a stage to scrub to it</span>
-    </figcaption>
+  <svg class="desk" viewBox="30 46 1146 566" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A desk: terminal, handset, notebook, GPU, chai, receipt roll, wall meter and an IIT Indore pass.">
 
-    <p class="rail rail--top mono"><span>CH1 · CALLER</span><span>CH2 · AGENT</span><span class="rail__run">● RUN</span></p>
-    <div class="turn__canvasWrap">
-      <canvas id="turnCanvas" width="1030" height="148">
-        A waveform walking through one conversational turn: the caller speaks, the audio
-        is transcribed, the model composes a reply, speech is synthesised, and the call
-        carries it back.
-      </canvas>
-    </div>
+  <defs>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#FFB020" stop-opacity=".22"/>
+      <stop offset="55%"  stop-color="#FFB020" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#FFB020" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
 
-    <div class="turn__track" role="tablist" aria-label="Voice pipeline stages">
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-vad" id="tab-vad" data-stage="vad" style="--w:1.1">
-        <span class="stage__bar"></span><span class="stage__label mono">VAD</span>
-      </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-stt" id="tab-stt" data-stage="stt" style="--w:1.3">
-        <span class="stage__bar"></span><span class="stage__label mono">STT</span>
-      </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-llm" id="tab-llm" data-stage="llm" style="--w:2.2">
-        <span class="stage__bar"></span><span class="stage__label mono">LLM</span>
-      </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tts" id="tab-tts" data-stage="tts" style="--w:1.5">
-        <span class="stage__bar"></span><span class="stage__label mono">TTS</span>
-      </button>
-      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tel" id="tab-tel" data-stage="tel" style="--w:1">
-        <span class="stage__bar"></span><span class="stage__label mono">TELEPHONY</span>
-      </button>
-    </div>
+  <!-- ══ DESK LAMP — the only warm thing in the room ══ -->
+  <g class="obj" data-obj="lamp" role="button" tabindex="0" aria-label="Still here">
+    <g class="body">
+      <path class="ln-b" d="M60 452 L60 240 q0 -52 52 -66 l82 -22"/>
+      <path class="fill-d" d="M180 96 L252 74 L268 122 L196 144 Z"/>
+      <path class="ln-b" d="M180 96 L252 74 L268 122 L196 144 Z" fill="none"/>
+      <ellipse cx="232" cy="133" rx="38" ry="11" fill="#FFB020" opacity=".6"/>
+      <path d="M196 140 L268 118 L470 452 L96 452 Z" fill="url(#beam)"/>
+    </g>
+    <rect class="hit" x="172" y="68" width="104" height="84"/>
+  </g>
+  <ellipse cx="280" cy="452" rx="320" ry="56" fill="url(#pool)"/>
 
-    <div class="turn__script" data-phase="idle">
-      <p class="sline sline--caller"><span class="sline__who mono">caller</span><span class="sline__txt" id="lineCaller"></span></p>
-      <p class="sline sline--agent"><span class="sline__who mono">agent</span><span class="sline__txt" id="lineAgent"></span></p>
-    </div>
+  <!-- ── wall + desk ───────────────────────────────────── -->
+  <rect x="0" y="0" width="1200" height="452" fill="none"/>
+  <!-- desk top -->
+  <path class="fill-w2" d="M64 452 L1136 452 L1180 500 L20 500 Z"/>
+  <path class="ln" d="M64 452 L1136 452 L1180 500 L20 500 Z"/>
+  <!-- desk lip -->
+  <path class="fill-w" d="M20 500 L1180 500 L1180 522 L20 522 Z"/>
+  <path class="ln" d="M20 500 L1180 500 L1180 522 L20 522 Z"/>
+  <!-- legs -->
+  <path class="ln" d="M96 522 L96 606 M1104 522 L1104 606"/>
 
-    <p class="rail rail--bot mono"><span>HUMAN STOPS SPEAKING</span><span class="turn__arrow" aria-hidden="true"></span><span>AGENT STARTS SPEAKING</span></p>
-  </figure>
+  <!-- ══ TERMINAL ══ -->
+  <g class="obj" data-obj="terminal" role="button" tabindex="0" aria-label="Training run" data-go="model">
+    <g class="body">
+      <rect class="fill-d" x="104" y="206" width="300" height="196" rx="4"/>
+      <rect class="ln-b" x="104" y="206" width="300" height="196" rx="4" fill="none"/>
+      <rect x="116" y="218" width="276" height="172" rx="2" fill="#071210"/>
+      <text class="scr" x="126" y="238">$ accelerate launch sft.py</text>
+      <text class="scr-dim" x="126" y="254">  base    knowl-slm-1b</text>
+      <text class="scr-dim" x="126" y="270">  method  lora r=16</text>
+      <text class="scr" x="126" y="286">epoch 2/3  loss 0.418</text>
+      <text class="scr-dim" x="126" y="302">  eval    held-out calls</text>
+      <text class="scr" x="126" y="318">dpo pairs  12,480</text>
+      <text class="scr-dim" x="126" y="334">  reward   verifiable</text>
+      <text class="scr" x="126" y="352">$ <tspan class="caret">▊</tspan></text>
+      <!-- stand -->
+      <path class="ln-b" d="M236 402 L236 436 M196 440 L276 440"/>
+    </g>
+    <g class="tag">
+      <line x1="404" y1="240" x2="470" y2="214"/><circle cx="404" cy="240" r="3"/>
+      <text x="478" y="218">TRAINING RUN</text>
+    </g>
+    <rect class="hit" x="96" y="200" width="320" height="248"/>
+  </g>
 
-    <p class="scrub__cue mono" id="scrubCue">
-      <span>scroll to run the turn</span>
-      <span class="scrub__cueBar" aria-hidden="true"><i></i></span>
-    </p>
-  </div>
-  </div>
+  <!-- ══ KEYBOARD ══ -->
+  <g class="obj" data-obj="keyboard" role="button" tabindex="0" aria-label="Where it is written" data-go="model">
+    <g class="body">
+      <path class="fill-d" d="M150 470 L410 470 L428 496 L140 496 Z"/>
+      <path class="ln" d="M150 470 L410 470 L428 496 L140 496 Z" fill="none"/>
+      <path class="ln" d="M162 478 L404 478 M158 486 L412 486"/>
+    </g>
+    <rect class="hit" x="138" y="466" width="294" height="34"/>
+  </g>
+
+  <!-- ══ HANDSET on cradle ══ -->
+  <g class="obj" data-obj="phone" role="button" tabindex="0" aria-label="The handset" data-go="how">
+    <g class="body">
+      <!-- cradle -->
+      <path class="fill-d" d="M462 412 L604 412 L618 452 L448 452 Z"/>
+      <path class="ln-b" d="M462 412 L604 412 L618 452 L448 452 Z" fill="none"/>
+      <circle class="led" cx="596" cy="432" r="4" fill="var(--accent)"/>
+      <!-- handset: two cups and a bar — a dumbbell, which is what one is -->
+      <rect class="fill-d" x="460" y="350" width="46" height="46" rx="9"/>
+      <rect class="ln-b" x="460" y="350" width="46" height="46" rx="9" fill="none"/>
+      <rect class="fill-d" x="564" y="350" width="46" height="46" rx="9"/>
+      <rect class="ln-b" x="564" y="350" width="46" height="46" rx="9" fill="none"/>
+      <path class="fill-d" d="M504 364 L566 364 L566 382 L504 382 Z"/>
+      <path class="ln-b" d="M504 364 L566 364 M504 382 L566 382"/>
+      <circle class="ln" cx="483" cy="373" r="11" fill="none" opacity=".6"/>
+      <circle class="ln" cx="587" cy="373" r="11" fill="none" opacity=".6"/>
+      <circle cx="483" cy="373" r="2.4" fill="var(--dim)"/>
+      <circle cx="587" cy="373" r="2.4" fill="var(--dim)"/>
+      <!-- coiled cord -->
+      <path class="ln glow" d="M604 448 q24 10 10 22 q-14 12 6 20 q20 8 4 20 q-16 12 10 18" opacity=".8"/>
+    </g>
+    <g class="tag">
+      <line x1="618" y1="392" x2="690" y2="366"/><circle cx="618" cy="392" r="3"/>
+      <text x="698" y="370">THE HANDSET</text>
+    </g>
+    <rect class="hit" x="444" y="356" width="184" height="100"/>
+  </g>
+
+  <!-- ══ THE LINE (cable off the desk) ══ -->
+  <g class="obj" data-obj="line" role="button" tabindex="0" aria-label="The line" data-go="how">
+    <g class="body">
+      <path class="ln glow" d="M640 508 q70 40 170 26 q120 -16 200 40 q60 30 190 16" opacity=".75"/>
+      <circle cx="640" cy="508" r="4" fill="var(--accent)" opacity=".8"/>
+    </g>
+    <g class="tag">
+      <line x1="820" y1="534" x2="872" y2="580"/><circle cx="820" cy="534" r="3"/>
+      <text x="880" y="586">THE LINE</text>
+    </g>
+    <rect class="hit" x="630" y="494" width="560" height="70"/>
+  </g>
+
+  <!-- ══ NOTEBOOK ══ -->
+  <g class="obj" data-obj="notebook" role="button" tabindex="0" aria-label="The budget" data-go="stack">
+    <g class="body">
+      <path class="fill-d" d="M672 392 L820 384 L838 448 L690 456 Z"/>
+      <path class="ln-b" d="M672 392 L820 384 L838 448 L690 456 Z" fill="none"/>
+      <path class="ln" d="M684 404 L820 397" opacity=".45"/>
+      <path class="ln glow" d="M696 436 l20 -16 l14 12 l18 -22 l20 10 l18 -14 l20 6" opacity=".85"/>
+      <text class="scr-dim" x="694" y="414" font-size="8">TURN BUDGET</text>
+      <text class="scr" x="792" y="444" font-size="9">&lt;1s</text>
+    </g>
+    <g class="tag">
+      <line x1="838" y1="398" x2="884" y2="376"/><circle cx="838" cy="398" r="3"/>
+      <text x="892" y="380">THE BUDGET</text>
+    </g>
+    <rect class="hit" x="666" y="378" width="180" height="84"/>
+  </g>
+
+  <!-- ══ GPU ══ -->
+  <g class="obj" data-obj="gpu" role="button" tabindex="0" aria-label="Self-hosted" data-go="model">
+    <g class="body">
+      <path class="fill-d" d="M900 300 L1066 300 L1066 442 L900 442 Z"/>
+      <path class="ln-b" d="M900 300 L1066 300 L1066 442 L900 442 Z" fill="none"/>
+      <!-- fins -->
+      <path class="ln" d="M914 316 L914 426 M930 316 L930 426 M946 316 L946 426 M962 316 L962 426 M978 316 L978 426 M994 316 L994 426"/>
+      <!-- fan -->
+      <circle class="ln-b" cx="1030" cy="372" r="24" fill="none"/>
+      <circle class="ln" cx="1030" cy="372" r="8" fill="none"/>
+      <path class="ln" d="M1030 348 a24 24 0 0 1 20 36 M1030 396 a24 24 0 0 1 -20 -36"/>
+      <!-- pcie tab -->
+      <path class="ln" d="M900 442 L1066 442 L1066 452 L900 452 Z"/>
+    </g>
+    <g class="tag">
+      <line x1="898" y1="330" x2="844" y2="306"/><circle cx="898" cy="330" r="3"/>
+      <text x="700" y="300">SELF-HOSTED</text>
+    </g>
+    <rect class="hit" x="894" y="294" width="180" height="164"/>
+  </g>
+
+  <!-- ══ CHAI ══ -->
+  <g class="obj" data-obj="chai" role="button" tabindex="0" aria-label="Bengaluru">
+    <g class="body">
+      <g class="steam" opacity=".8">
+        <path class="ln" d="M1114 396 q8 -10 0 -20 q-8 -10 0 -18"/>
+        <path class="ln" d="M1126 398 q8 -10 0 -20 q-8 -10 0 -18"/>
+        <path class="ln" d="M1138 396 q8 -10 0 -20 q-8 -10 0 -18"/>
+      </g>
+      <path class="fill-d" d="M1106 404 L1148 404 L1142 450 L1112 450 Z"/>
+      <path class="ln-b" d="M1106 404 L1148 404 L1142 450 L1112 450 Z" fill="none"/>
+      <path class="ln" d="M1108 416 L1146 416" opacity=".6"/>
+    </g>
+    <g class="tag">
+      <line x1="1104" y1="418" x2="1058" y2="470"/><circle cx="1104" cy="418" r="3"/>
+      <text x="972" y="488">BENGALURU</text>
+    </g>
+    <rect class="hit" x="1100" y="360" width="56" height="96"/>
+  </g>
+
+  <!-- ══ RECEIPT ROLL ══ -->
+  <g class="obj" data-obj="receipt" role="button" tabindex="0" aria-label="Before this" data-go="work">
+    <g class="body">
+      <path class="fill-d" d="M470 468 L574 468 L574 494 L470 494 Z"/>
+      <path class="ln" d="M470 468 L574 468 L574 494 L470 494 Z" fill="none"/>
+      <text class="scr-dim" x="484" y="486" font-size="8">NCR VOYIX</text>
+      <path class="fill-d" d="M486 494 L558 494 L558 576 q-36 16 -72 0 Z" opacity=".5"/>
+      <path class="ln" d="M486 494 L486 576 q36 16 72 0 L558 494"/>
+      <path class="ln" d="M498 516 L546 516 M498 532 L534 532 M498 548 L546 548" opacity=".45"/>
+    </g>
+    <g class="tag">
+      <line x1="482" y1="560" x2="420" y2="592"/><circle cx="482" cy="560" r="3"/>
+      <text x="252" y="598">RETAIL, BEFORE THIS</text>
+    </g>
+    <rect class="hit" x="464" y="462" width="118" height="130"/>
+  </g>
+
+  <!-- ══ WALL METER ══ -->
+  <g class="obj" data-obj="meter" role="button" tabindex="0" aria-label="Calls today" data-go="scale">
+    <g class="body">
+      <rect class="fill-d" x="900" y="74" width="208" height="132" rx="3"/>
+      <rect class="ln-b" x="900" y="74" width="208" height="132" rx="3" fill="none"/>
+      <path class="ln" d="M920 166 a84 84 0 0 1 168 0" fill="none" opacity=".55"/>
+      <path class="ln" d="M934 158 l-6 -10 M1004 124 l0 -12 M1074 158 l6 -10" opacity=".7"/>
+      <g class="needle" style="transform-origin:1004px 166px">
+        <path class="ln glow" d="M1004 166 L1004 112" stroke-width="2.2"/>
+      </g>
+      <circle cx="1004" cy="166" r="5" fill="var(--accent)"/>
+      <text class="meter-n" x="1004" y="196" text-anchor="middle">10M / DAY</text>
+    </g>
+    <g class="tag">
+      <line x1="898" y1="110" x2="840" y2="96"/><circle cx="898" cy="110" r="3"/>
+      <text x="700" y="90">CALLS, TODAY</text>
+    </g>
+    <rect class="hit" x="894" y="68" width="220" height="146"/>
+  </g>
+
+  <!-- ══ IIT PASS on the wall ══ -->
+  <g class="obj" data-obj="iit" role="button" tabindex="0" aria-label="IIT Indore" data-go="signals">
+    <g class="body">
+      <path class="ln" d="M668 40 L660 118 M700 40 L708 118" opacity=".7"/>
+      <rect class="fill-d" x="652" y="118" width="64" height="92" rx="3"/>
+      <rect class="ln-b" x="652" y="118" width="64" height="92" rx="3" fill="none"/>
+      <circle class="ln" cx="684" cy="148" r="13" fill="none"/>
+      <path class="ln" d="M666 182 L702 182 M670 192 L698 192" opacity=".7"/>
+      <text class="scr-dim" x="684" y="170" font-size="7" text-anchor="middle">IIT</text>
+    </g>
+    <g class="tag">
+      <line x1="650" y1="160" x2="596" y2="146"/><circle cx="650" cy="160" r="3"/>
+      <text x="420" y="150">IIT INDORE, 2018—22</text>
+    </g>
+    <rect class="hit" x="646" y="34" width="78" height="184"/>
+  </g>
+
+</svg>
 </section>
 
 <!-- ───────────────────────── SCALE ───────────────────────── -->
@@ -374,6 +549,57 @@
       running, against the naive version I replaced. Both voices are synthetic — the
       caller is an agent too, generated for this page.
     </p>
+  </div>
+
+  <div class="scrub">
+    <div class="scrub__pin">
+  <!-- ── the turn: a live conversational round-trip ── -->
+  <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
+    <figcaption class="turn__cap" id="turnCap">
+      <span class="mono">one conversational turn &nbsp;·&nbsp; running live</span>
+      <span class="turn__hint mono">click a stage to scrub to it</span>
+    </figcaption>
+
+    <p class="rail rail--top mono"><span>CH1 · CALLER</span><span>CH2 · AGENT</span><span class="rail__run">● RUN</span></p>
+    <div class="turn__canvasWrap">
+      <canvas id="turnCanvas" width="1030" height="148">
+        A waveform walking through one conversational turn: the caller speaks, the audio
+        is transcribed, the model composes a reply, speech is synthesised, and the call
+        carries it back.
+      </canvas>
+    </div>
+
+    <div class="turn__track" role="tablist" aria-label="Voice pipeline stages">
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-vad" id="tab-vad" data-stage="vad" style="--w:1.1">
+        <span class="stage__bar"></span><span class="stage__label mono">VAD</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-stt" id="tab-stt" data-stage="stt" style="--w:1.3">
+        <span class="stage__bar"></span><span class="stage__label mono">STT</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-llm" id="tab-llm" data-stage="llm" style="--w:2.2">
+        <span class="stage__bar"></span><span class="stage__label mono">LLM</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tts" id="tab-tts" data-stage="tts" style="--w:1.5">
+        <span class="stage__bar"></span><span class="stage__label mono">TTS</span>
+      </button>
+      <button class="stage" role="tab" aria-selected="false" aria-controls="stage-tel" id="tab-tel" data-stage="tel" style="--w:1">
+        <span class="stage__bar"></span><span class="stage__label mono">TELEPHONY</span>
+      </button>
+    </div>
+
+    <div class="turn__script" data-phase="idle">
+      <p class="sline sline--caller"><span class="sline__who mono">caller</span><span class="sline__txt" id="lineCaller"></span></p>
+      <p class="sline sline--agent"><span class="sline__who mono">agent</span><span class="sline__txt" id="lineAgent"></span></p>
+    </div>
+
+    <p class="rail rail--bot mono"><span>HUMAN STOPS SPEAKING</span><span class="turn__arrow" aria-hidden="true"></span><span>AGENT STARTS SPEAKING</span></p>
+  </figure>
+
+    <p class="scrub__cue mono" id="scrubCue">
+      <span>scroll to run the turn</span>
+      <span class="scrub__cueBar" aria-hidden="true"><i></i></span>
+    </p>
+    </div>
   </div>
 
   <div class="demos">
@@ -729,5 +955,6 @@
 <script src="assets/js/voice.js" defer></script>
 <script src="assets/js/demos.js" defer></script>
 <script src="assets/js/story.js" defer></script>
+<script src="assets/js/desk.js" defer></script>
 </body>
 </html>
