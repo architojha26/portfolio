@@ -1649,3 +1649,176 @@ svg.desk .obj:hover .body{ filter:none; transform:translateY(-8px) rotate(-.6deg
 }
 .scrawl--desk::after{ right:-54px; bottom:4px; transform:rotate(142deg); }
 @media (max-width:1100px){ .scrawl--desk{ display:none; } }
+
+/* ═══════════════════════════════════════════════════════════
+   INK — five of them, not one
+
+   A single accent on a neutral ground is the safe answer and it
+   reads as the safe answer. So: five flat, loud inks, each one
+   owning a part of the story, and three sections printed as
+   full-bleed fields so the page changes colour under you as you
+   scroll. Risograph, not corporate.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --i-blue:   #2B3FFF;
+  --i-pink:   #FF2E78;
+  --i-yellow: #FFD200;
+  --i-green:  #00A86B;
+  --i-orange: #FF4A14;
+  --paper:    #EDE7D8;
+  --paper-2:  #F8F4E9;
+}
+[data-theme="dark"]{
+  --i-blue:   #7E8CFF;
+  --i-pink:   #FF6FA0;
+  --i-yellow: #FFD84D;
+  --i-green:  #3FD7A0;
+  --i-orange: #FF7A45;
+}
+
+/* each section gets its own ink */
+#scale    { --accent:var(--i-yellow); --accent-hi:#C9A400; }
+#stack    { --accent:var(--i-green);  --accent-hi:#007A4D; }
+#model    { --accent:var(--i-blue);   --accent-hi:#1A2ACC; }
+#how      { --accent:var(--i-pink);   --accent-hi:#D01457; }
+#work     { --accent:var(--i-orange); --accent-hi:#C8360D; }
+#projects { --accent:var(--i-green);  --accent-hi:#007A4D; }
+#toolkit  { --accent:var(--i-blue);   --accent-hi:#1A2ACC; }
+#signals  { --accent:var(--i-yellow); --accent-hi:#C9A400; }
+#contact  { --accent:var(--i-pink);   --accent-hi:#D01457; }
+#scale, #signals{ --accent-sft:rgba(255,210,0,.18); }
+#stack, #projects{ --accent-sft:rgba(0,168,107,.12); }
+#how, #contact{ --accent-sft:rgba(255,46,120,.12); }
+#work{ --accent-sft:rgba(255,74,20,.12); }
+
+/* ── three sections printed as full-bleed fields ──────────── */
+.section--field{ position:relative; isolation:isolate; }
+.section--field::before{
+  content:""; position:absolute; z-index:-1;
+  inset-block:0; inset-inline:calc(50% - 50vw); width:100vw;
+  background:var(--field);
+}
+#scale.section--field  { --field:var(--i-yellow); }
+#how.section--field    { --field:var(--i-pink);   }
+#contact.section--field{ --field:var(--i-blue);   }
+
+/* on a field the type goes to ink, and the accent becomes the paper */
+.section--field{
+  --text:#141208;
+  --muted:rgba(20,18,8,.76);
+  --dim:rgba(20,18,8,.55);
+  --line:rgba(20,18,8,.26);
+  --line-2:rgba(20,18,8,.48);
+  --surface:var(--paper-2);
+  --surface-2:rgba(255,255,255,.42);
+  --accent:#141208;
+  --accent-hi:#141208;
+  --accent-ink:var(--paper-2);
+  --accent-sft:rgba(255,255,255,.4);
+  background-image:none;
+}
+#how.section--field, #contact.section--field{
+  --text:#FFF8EC;
+  --muted:rgba(255,248,236,.86);
+  --dim:rgba(255,248,236,.66);
+  --line:rgba(255,248,236,.32);
+  --line-2:rgba(255,248,236,.55);
+  --surface:rgba(0,0,0,.16);
+  --surface-2:rgba(0,0,0,.26);
+  --accent:#FFF8EC;
+  --accent-hi:#FFF8EC;
+  --accent-ink:#141208;
+  --accent-sft:rgba(255,255,255,.16);
+}
+.section--field .card, .section--field .stat,
+.section--field .chart, .section--field .demo{ box-shadow:5px 6px 0 -1px rgba(20,18,8,.35); }
+
+/* the giant number gets a shape behind it instead of empty paper */
+.scale__hero{ position:relative; }
+.scale__hero::before{
+  content:""; position:absolute; z-index:-1;
+  left:-6%; top:6%; width:92%; aspect-ratio:1;
+  border-radius:50%;
+  background:var(--i-orange); opacity:.92;
+}
+#scale .hero-fig{ color:var(--paper-2); }
+#scale .hero-fig__l, #scale .hero-fig__n{ color:#141208; }
+#scale .scrawl{ color:#141208; }
+
+/* the desk is printed in all five */
+svg.desk [data-obj="terminal"] .scr{ fill:var(--i-blue); }
+svg.desk [data-obj="meter"]    .meter-n{ fill:var(--i-orange); }
+svg.desk [data-obj="meter"]    .needle path{ stroke:var(--i-orange); }
+svg.desk [data-obj="phone"]    .led{ fill:var(--i-pink); }
+svg.desk [data-obj="phone"]    .glow{ stroke:var(--i-pink); }
+svg.desk [data-obj="line"]     .glow,
+svg.desk [data-obj="line"]     circle{ stroke:var(--i-green); fill:var(--i-green); }
+svg.desk [data-obj="notebook"] .glow{ stroke:var(--i-blue); }
+svg.desk [data-obj="gpu"]      .ln{ stroke:var(--i-green); opacity:.85; }
+svg.desk .tag text{ fill:var(--i-orange); }
+svg.desk .tag line, svg.desk .tag circle{ stroke:var(--i-orange); fill:var(--i-orange); }
+
+/* the nav keeps its own ink so it never disappears into a field */
+.nav{ --accent:var(--i-blue); }
+.nav__sig i:nth-child(1){ background:var(--i-pink); }
+.nav__sig i:nth-child(2){ background:var(--i-yellow); }
+.nav__sig i:nth-child(3){ background:var(--i-blue); }
+.nav__sig i:nth-child(4){ background:var(--i-green); }
+.nav__sig i:nth-child(5){ background:var(--i-orange); }
+.scroll-rail span{ background:linear-gradient(90deg,var(--i-pink),var(--i-yellow),var(--i-green),var(--i-blue)); }
+
+/* ── fields: id-level specificity, or the per-section ink wins ── */
+/* `color` inherits as a computed value, so re-declaring --text on a
+   descendant does nothing unless something re-reads it. */
+.section--field{ color:var(--text); }
+
+#scale.section--field{
+  --accent:#141208; --accent-hi:#141208; --accent-ink:var(--paper-2);
+  --accent-sft:rgba(255,255,255,.4);
+}
+#how.section--field, #contact.section--field{
+  --accent:#FFF8EC; --accent-hi:#FFF8EC; --accent-ink:#141208;
+  --accent-sft:rgba(255,255,255,.16);
+}
+.section--field .section__title,
+.section--field .contact__title,
+.section--field .demo__t,
+.section--field .clink__v,
+.section--field .bar__val,
+.section--field .hero-fig__l{ color:var(--text); }
+.section--field .bar--on .bar__val{ color:var(--text); }
+.section--field .bar--on .bar__fill{ background:var(--text); }
+.section--field .kicker{ color:var(--accent); }
+
+/* the circle sits behind the figure, not behind the paragraph */
+.scale__hero::before{
+  left:-4%; top:2%; width:62%; aspect-ratio:1; max-width:380px;
+}
+#scale .hero-fig{ position:relative; }
+#scale .hero-fig__n, #scale .scrawl{ position:relative; z-index:1; }
+
+/* the field sections print their own rule, not the paper one */
+.section--field{ background-image:none; }
+.section--field + .section{ background-image:none; }
+
+/* a screen on a coloured field still has to look like a screen */
+.section--field .turn__canvasWrap,
+.section--field .demo__stage{
+  background:#14120C;
+  border-color:rgba(255,248,236,.28);
+  background-image:
+    linear-gradient(rgba(255,248,236,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,248,236,.09) 1px, transparent 1px);
+  background-size:100% 25%, 12.5% 100%;
+}
+.section--field .turn__canvasWrap::before, .section--field .demo__stage::before,
+.section--field .turn__canvasWrap::after,  .section--field .demo__stage::after{
+  border-color:#FFF8EC;
+}
+#how .turn__canvasWrap, #how .demo__stage{ --text:#FFF8EC; --dim:#8E8778; --accent:#FF2E78; --line-2:rgba(255,248,236,.3); }
+.section--field .rail{ background:rgba(0,0,0,.3); border-color:rgba(255,248,236,.22); color:rgba(255,248,236,.7); }
+.section--field .demo__read{ border-top-color:rgba(255,248,236,.22); }
+
+/* the pinned turn should not leave a hole above itself */
+#how .scrub{ height:230vh; }
+#how .scrub__pin{ justify-content:flex-start; padding-top:clamp(20px,9vh,90px); }
