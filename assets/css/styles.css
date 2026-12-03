@@ -5,24 +5,35 @@
 
 /* ── tokens ───────────────────────────────────────────────── */
 :root{
-  --ink:        #09090B;
-  --surface:    #111113;
-  --surface-2:  #161619;
-  --line:       rgba(255,255,255,.085);
-  --line-2:     rgba(255,255,255,.16);
-  --text:       #F4F4F5;
-  --muted:      #A1A1AA;
-  --dim:        #71717A;
-  --accent:     #FF6B2C;
-  --accent-ink: #0B0B0C;
-  --accent-sft: rgba(255,107,44,.13);
-  --signal:     #4ADE80;
-  --grain:      .035;
+  /* A phosphor screen. Very dark, slightly cool, and everything that
+     carries signal is the same green the trace is. */
+  --ink:        #05080A;
+  --surface:    #0A1013;
+  --surface-2:  #0E171A;
+  --line:       rgba(61,245,160,.15);
+  --line-2:     rgba(61,245,160,.30);
+  --grid:       rgba(61,245,160,.065);
+  --grid-2:     rgba(61,245,160,.13);
+  --text:       #D8FFEC;
+  --muted:      #8FCCAE;
+  --dim:        #639A82;
+  --accent:     #3DF5A0;
+  --accent-hi:  #A6FFD6;
+  --accent-ink: #04120B;
+  --accent-sft: rgba(61,245,160,.11);
+  --warn:       #FFB020;
+  --signal:     #3DF5A0;
+  --glow:       0 0 14px rgba(61,245,160,.40);
+  --glow-soft:  0 0 22px rgba(61,245,160,.18);
+  --scan:       .055;
+  --grain:      .022;
 
-  --ff-display: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Instrument panels are lettered in one face. Body copy is not, because
+     a page of monospace prose is a punishment. */
+  --ff-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ff-body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ff-serif:   "Instrument Serif", Georgia, "Times New Roman", serif;
+  --ff-read:    "VT323", "JetBrains Mono", ui-monospace, monospace;
 
   --pad:    clamp(20px, 5.2vw, 80px);
   --maxw:   1180px;
@@ -31,20 +42,29 @@
   color-scheme: dark;
 }
 
+/* Light is not a lit-up scope — it is the paper coming out of a strip-chart
+   recorder: cream stock, green ink, the same instrument either way. */
 [data-theme="light"]{
-  --ink:        #FBFAF8;
-  --surface:    #FFFFFF;
-  --surface-2:  #F4F2EE;
-  --line:       rgba(9,9,11,.10);
-  --line-2:     rgba(9,9,11,.20);
-  --text:       #121214;
-  --muted:      #52525B;
-  --dim:        #7A7A85;
-  --accent:     #D1430A;
-  --accent-ink: #FFFFFF;
-  --accent-sft: rgba(209,67,10,.09);
-  --signal:     #16A34A;
-  --grain:      .028;
+  --ink:        #F3F0E6;
+  --surface:    #FBF9F2;
+  --surface-2:  #EDE9DB;
+  --line:       rgba(10,80,52,.20);
+  --line-2:     rgba(10,80,52,.38);
+  --grid:       rgba(10,80,52,.09);
+  --grid-2:     rgba(10,80,52,.17);
+  --text:       #0E1F17;
+  --muted:      #3F6453;
+  --dim:        #6A8878;
+  --accent:     #067A46;
+  --accent-hi:  #0A5B35;
+  --accent-ink: #FBF9F2;
+  --accent-sft: rgba(6,122,70,.10);
+  --warn:       #A8560B;
+  --signal:     #067A46;
+  --glow:       none;
+  --glow-soft:  none;
+  --scan:       0;
+  --grain:      .030;
   color-scheme: light;
 }
 
@@ -858,3 +878,223 @@ i.w{ font-style:inherit; }
 
 /* per-character boxes used by the scramble, so nothing reflows */
 .sc{ white-space:pre; }
+
+/* ═══════════════════════════════════════════════════════════
+   THE SCREEN
+   Graticule, scanlines, phosphor bloom. Everything that carries
+   signal glows; everything that is chrome does not.
+   ═══════════════════════════════════════════════════════════ */
+
+/* the whole page sits on a faint graticule, like the screen behind a trace */
+body{
+  background-color:var(--ink);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:52px 52px, 52px 52px;
+  background-position:center top;
+}
+
+/* scanlines + vignette, over everything, catching nothing */
+.grain{
+  inset:0;
+  opacity:1;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,var(--scan)) 2px,
+      rgba(0,0,0,var(--scan)) 4px
+    ),
+    radial-gradient(130% 100% at 50% 50%, transparent 52%, rgba(0,0,0,.55) 100%);
+  mix-blend-mode:normal;
+}
+[data-theme="light"] .grain{
+  background-image:
+    radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(60,50,20,.14) 100%);
+}
+
+::selection{ background:var(--accent); color:var(--accent-ink); text-shadow:none; }
+
+/* ── instrument lettering ─────────────────────────────────── */
+.mono{ font-size:.675rem; letter-spacing:.14em; }
+.kicker{ text-shadow:var(--glow-soft); }
+
+/* ── nav reads as the instrument's top rail ───────────────── */
+.nav{ border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--ink) 86%, transparent); }
+.nav.is-stuck{ border-bottom-color:var(--line-2); }
+.nav__mark{ font-weight:700; letter-spacing:.02em; text-transform:uppercase; font-size:.84rem; }
+.nav__sig i{ background:var(--accent); box-shadow:var(--glow); }
+.nav__links a{ font-family:var(--ff-mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
+.icon-btn{ border-radius:3px; }
+.btn{ border-radius:3px; font-family:var(--ff-mono); font-size:.72rem; letter-spacing:.11em; text-transform:uppercase; }
+.btn--solid{ box-shadow:var(--glow-soft); }
+.btn--solid:hover{ box-shadow:0 0 26px rgba(61,245,160,.45); }
+
+/* ── the name, lit ────────────────────────────────────────── */
+.hero__name{
+  font-family:var(--ff-display);
+  font-weight:700;
+  font-size:clamp(2.4rem, 8.4vw, 6.2rem);
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  color:var(--accent-hi);
+  text-shadow:0 0 28px rgba(61,245,160,.30);
+}
+[data-theme="light"] .hero__name{ color:var(--text); text-shadow:none; }
+
+.hero__lede{ font-family:var(--ff-body); font-weight:400; letter-spacing:-.015em; }
+.hero__lede em{
+  font-family:var(--ff-mono); font-style:normal; font-weight:500;
+  font-size:.82em; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--accent); text-shadow:var(--glow-soft);
+}
+.hero__lede em::before{ content:"["; opacity:.5; margin-right:.15em; }
+.hero__lede em::after{ content:"]"; opacity:.5; margin-left:.15em; }
+
+.eyebrow{ letter-spacing:.14em; }
+.live{ box-shadow:0 0 10px var(--accent); }
+
+.section__title{
+  font-family:var(--ff-display); font-weight:700;
+  font-size:clamp(1.55rem, 4.2vw, 2.7rem);
+  letter-spacing:-.015em; text-transform:uppercase; line-height:1.08;
+  color:var(--text);
+}
+.panel__title, .demo__t, .tl__role, .card__title, .contact__title{
+  font-family:var(--ff-display); font-weight:700; text-transform:uppercase;
+  letter-spacing:-.01em;
+}
+.contact__title{ font-size:clamp(1.4rem,3.6vw,2.3rem); line-height:1.16; max-width:24ch; }
+.contact__title em{
+  font-family:var(--ff-mono); font-style:normal; font-size:.78em;
+  color:var(--accent); text-shadow:var(--glow-soft);
+}
+.contact__title em::before{ content:"["; opacity:.5; }
+.contact__title em::after{ content:"]"; opacity:.5; }
+.clink__v{ font-family:var(--ff-mono); font-weight:500; letter-spacing:-.01em; text-transform:none; }
+
+/* ── a scope screen: corner brackets, rails, graticule ────── */
+.turn__canvasWrap, .demo__stage{
+  position:relative;
+  background:
+    linear-gradient(var(--grid-2) 1px, transparent 1px) 0 0 / 100% 25%,
+    linear-gradient(90deg, var(--grid-2) 1px, transparent 1px) 0 0 / 12.5% 100%,
+    var(--ink);
+  border:1px solid var(--line);
+  border-radius:3px;
+}
+.turn__canvasWrap::before, .demo__stage::before,
+.turn__canvasWrap::after,  .demo__stage::after{
+  content:""; position:absolute; width:9px; height:9px; pointer-events:none;
+  border:1px solid var(--accent); opacity:.65;
+}
+.turn__canvasWrap::before, .demo__stage::before{ top:-1px; left:-1px; border-right:0; border-bottom:0; }
+.turn__canvasWrap::after,  .demo__stage::after{ bottom:-1px; right:-1px; border-left:0; border-top:0; }
+
+.turn__cap, .chart__cap, .demo__head{ letter-spacing:.14em; }
+.turn__hint{ color:var(--accent); text-shadow:var(--glow-soft); }
+
+/* ── stage track as channel buttons ───────────────────────── */
+.stage__bar{ border-radius:2px; background:var(--surface); }
+.stage.is-live .stage__bar{ box-shadow:0 0 22px rgba(61,245,160,.5); }
+.stage.is-picked .stage__bar{ box-shadow:0 0 0 1px var(--accent), 0 0 18px rgba(61,245,160,.35); }
+.snav{ border-radius:3px; font-family:var(--ff-mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; }
+.snav.is-active{ box-shadow:var(--glow-soft); }
+
+/* ── transcript as a terminal readout ─────────────────────── */
+.turn__script{
+  border-radius:3px; background:var(--surface);
+  border-color:var(--line);
+}
+.sline__txt{ font-family:var(--ff-mono); font-size:.9rem; letter-spacing:-.01em; }
+.sline--agent .sline__txt{ color:var(--accent-hi); text-shadow:var(--glow-soft); }
+
+/* ── panels, cards, chart: flat instrument plates ─────────── */
+.panel__idx{ text-shadow:var(--glow-soft); }
+.chips li, .card, .stat, .chart, .demo, .demo__replay, .chart__toggle{ border-radius:3px; }
+.chips li{ font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; }
+
+/* ── numeric readouts, in the display face ────────────────── */
+.hero-fig, .stat__n, .imp__v{
+  font-family:var(--ff-read);
+  font-weight:400;
+  letter-spacing:.01em;
+  text-shadow:var(--glow);
+}
+.hero-fig{ font-size:clamp(4.6rem, 15vw, 10rem); line-height:.78; }
+.stat__n{ font-size:clamp(2.2rem, 5vw, 3.1rem); line-height:.9; }
+.imp__v{ font-size:clamp(1.8rem, 4vw, 2.4rem); line-height:.9; }
+.imp__v::before{ font-family:var(--ff-mono); }
+.bar__val{ font-family:var(--ff-read); font-size:1.5rem; text-shadow:var(--glow); }
+.tl__when, .edu__d, .spec__key{ text-shadow:var(--glow-soft); }
+
+/* amber is for the thing that went wrong, and nothing else */
+.imp--down .imp__v::before{ color:var(--warn); }
+
+/* ── scroll rail reads as a sweep ─────────────────────────── */
+.scroll-rail span{ box-shadow:0 0 16px var(--accent); }
+
+@media (max-width:560px){
+  .hero__name{ font-size:clamp(2rem, 11vw, 3rem); }
+}
+
+/* ── instrument rails ─────────────────────────────────────── */
+.rail{
+  display:flex; align-items:center; gap:18px;
+  color:var(--dim); font-size:.62rem; letter-spacing:.14em;
+  padding:7px 10px;
+  border:1px solid var(--line);
+  background:var(--surface);
+}
+.rail span:nth-child(2){ margin-right:auto; }
+.rail--top{ border-bottom:0; border-radius:3px 3px 0 0; }
+.turn__canvasWrap{ border-radius:0; }
+.rail--bot{ border-top:0; border-radius:0 0 3px 3px; margin-top:0; }
+.rail--in{
+  border:0; border-bottom:1px solid var(--line);
+  margin:-14px -16px 12px; background:transparent;
+}
+.rail__run{
+  color:var(--accent); margin-left:auto; text-shadow:var(--glow-soft);
+  animation:runBlink 2.2s steps(1) infinite;
+}
+@keyframes runBlink{ 0%,70%{ opacity:1 } 71%,100%{ opacity:.35 } }
+.turn__cap{ padding-bottom:10px; }
+.turn__arrow{ flex:1; }
+
+/* the demo readout becomes the screen's bottom rail */
+.demo__read{
+  margin:12px -16px -10px; padding:8px 16px;
+  border-top:1px solid var(--line);
+  color:var(--accent); text-shadow:var(--glow-soft);
+}
+
+/* a share this small still has to be visible */
+.bar__fill{ min-width:3px; }
+.bar__track{ border-radius:2px; }
+.bar__fill{ border-radius:2px; }
+
+@media (prefers-reduced-motion: reduce){ .rail__run{ animation:none; } }
+
+/* ── small screens ────────────────────────────────────────── */
+/* `1fr` refuses to go below its track's min-content; minmax(0,1fr) lets
+   a long mono readout shrink instead of pushing the whole page wide. */
+.demos{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.grid-cards{ grid-template-columns:repeat(auto-fit, minmax(min(290px,100%),1fr)); }
+.stats{ grid-template-columns:repeat(auto-fit, minmax(min(190px,100%),1fr)); }
+.impact{ grid-template-columns:repeat(auto-fit, minmax(min(150px,100%),1fr)); }
+
+.rail{ flex-wrap:wrap; }
+.rail > span{ min-width:0; }
+
+@media (max-width: 880px){
+  .demos{ grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width: 640px){
+  .demo__read{ white-space:normal; }
+  .rail{ font-size:.56rem; letter-spacing:.1em; gap:10px; }
+  .turn__script{ overflow-x:auto; }
+  .sline__txt{ font-size:.8rem; }
+}

@@ -7,19 +7,19 @@
 <meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — fine-tuning small language models and conversational models, turn-taking and end-of-utterance, streaming speech, telephony and call scheduling at roughly ten million calls a day.">
 <meta name="author" content="Archit Ojha">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05080A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F0E6" media="(prefers-color-scheme: light)">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Archit Ojha — Machine Learning Engineer, Real-Time Voice AI">
 <meta property="og:description" content="I fine-tune the models that carry a phone conversation, and build the real-time machinery around them — about ten million calls a day.">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090B'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%23FF6B2C' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2305080A'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%233DF5A0' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -96,6 +96,7 @@
       <span class="turn__hint mono">every stage below is clickable &darr;</span>
     </figcaption>
 
+    <p class="rail rail--top mono"><span>CH1 · CALLER</span><span>CH2 · AGENT</span><span class="rail__run">● RUN</span></p>
     <div class="turn__canvasWrap">
       <canvas id="turnCanvas" width="1030" height="148">
         A waveform walking through one conversational turn: the caller speaks, the audio
@@ -127,11 +128,7 @@
       <p class="sline sline--agent"><span class="sline__who mono">agent</span><span class="sline__txt" id="lineAgent"></span></p>
     </div>
 
-    <p class="turn__foot mono">
-      <span>human stops speaking</span>
-      <span class="turn__arrow" aria-hidden="true"></span>
-      <span>agent starts speaking</span>
-    </p>
+    <p class="rail rail--bot mono"><span>HUMAN STOPS SPEAKING</span><span class="turn__arrow" aria-hidden="true"></span><span>AGENT STARTS SPEAKING</span></p>
   </figure>
 </section>
 
@@ -262,6 +259,7 @@
         <button class="demo__replay mono" type="button" data-replay="vad">replay</button>
       </header>
       <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · STREAM</span><span class="rail__run">● RUN</span></p>
         <canvas class="demo__c" data-demo="vad"></canvas>
         <p class="demo__read mono" data-read="vad">&nbsp;</p>
       </div>
@@ -281,6 +279,7 @@
         <button class="demo__replay mono" type="button" data-replay="barge">replay</button>
       </header>
       <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · AGENT &nbsp; CH2 · CALLER</span><span class="rail__run">● RUN</span></p>
         <canvas class="demo__c" data-demo="barge"></canvas>
         <p class="demo__read mono" data-read="barge">&nbsp;</p>
       </div>
@@ -300,6 +299,7 @@
         <button class="demo__replay mono" type="button" data-replay="eou">replay</button>
       </header>
       <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · CALLER &nbsp; CH2 · TIMEOUT &nbsp; CH3 · MODEL</span><span class="rail__run">● RUN</span></p>
         <canvas class="demo__c demo__c--tall" data-demo="eou"></canvas>
         <p class="demo__read mono" data-read="eou">&nbsp;</p>
       </div>
@@ -330,8 +330,8 @@
   <div class="scale">
     <!-- hero figure -->
     <div class="scale__hero reveal">
-      <p class="hero-fig" data-count="10" data-suffix="M" data-prefix="~">~0M</p>
-      <p class="hero-fig__l">calls a day, today</p>
+      <p class="hero-fig" data-count="10" data-suffix="M">0M</p>
+      <p class="hero-fig__l">calls a day, today &nbsp;·&nbsp; approx.</p>
       <p class="hero-fig__n">up from 471,621 on 1 January 2025, the month I joined — a
         20&times; move in the number every system here has to survive.</p>
     </div>
@@ -352,7 +352,7 @@
         </thead>
         <tbody>
           <tr data-value="471621" data-label="471,621"><th scope="row">1 January 2025 — the day I joined</th><td>471,621</td></tr>
-          <tr data-value="10000000" data-label="~10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
+          <tr data-value="10000000" data-label="10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
         </tbody>
       </table>
 
