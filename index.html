@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,19 +7,19 @@
 <meta name="description" content="Machine Learning Engineer building real-time, multilingual voice AI — fine-tuning small language models and conversational models, turn-taking and end-of-utterance, streaming speech, telephony and call scheduling at roughly ten million calls a day.">
 <meta name="author" content="Archit Ojha">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#05080A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F3F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EDE7D8" media="(prefers-color-scheme: light)">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Archit Ojha — Machine Learning Engineer, Real-Time Voice AI">
 <meta property="og:description" content="I fine-tune the models that carry a phone conversation, and build the real-time machinery around them — about ten million calls a day.">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2305080A'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%233DF5A0' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23EDE7D8'/%3E%3Cpath d='M22 50h8m6 0h6m6 0h8m6 0h6m6 0h8' stroke='%231A38BE' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -94,17 +94,22 @@
     </div>
   </div>
 
+  <p class="scrawl scrawl--desk">everything here is clickable</p>
   <svg class="desk" viewBox="30 46 1146 566" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A desk: terminal, handset, notebook, GPU, chai, receipt roll, wall meter and an IIT Indore pass.">
 
   <defs>
+    <filter id="rough" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <radialGradient id="pool" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#FFB020" stop-opacity=".22"/>
-      <stop offset="55%"  stop-color="#FFB020" stop-opacity=".07"/>
-      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+      <stop offset="0%"   stop-color="var(--warn)" stop-opacity=".22"/>
+      <stop offset="55%"  stop-color="var(--warn)" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="var(--warn)" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"   stop-color="#FFB020" stop-opacity=".16"/>
-      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+      <stop offset="0%"   stop-color="var(--warn)" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="var(--warn)" stop-opacity="0"/>
     </linearGradient>
   </defs>
 
@@ -114,7 +119,7 @@
       <path class="ln-b" d="M60 452 L60 240 q0 -52 52 -66 l82 -22"/>
       <path class="fill-d" d="M180 96 L252 74 L268 122 L196 144 Z"/>
       <path class="ln-b" d="M180 96 L252 74 L268 122 L196 144 Z" fill="none"/>
-      <ellipse cx="232" cy="133" rx="38" ry="11" fill="#FFB020" opacity=".6"/>
+      <ellipse cx="232" cy="133" rx="38" ry="11" fill="var(--warn)" opacity=".6"/>
       <path d="M196 140 L268 118 L470 452 L96 452 Z" fill="url(#beam)"/>
     </g>
     <rect class="hit" x="172" y="68" width="104" height="84"/>
@@ -137,7 +142,7 @@
     <g class="body">
       <rect class="fill-d" x="104" y="206" width="300" height="196" rx="4"/>
       <rect class="ln-b" x="104" y="206" width="300" height="196" rx="4" fill="none"/>
-      <rect x="116" y="218" width="276" height="172" rx="2" fill="#071210"/>
+      <rect x="116" y="218" width="276" height="172" rx="2" fill="var(--surface-2)"/>
       <text class="scr" x="126" y="238">$ accelerate launch sft.py</text>
       <text class="scr-dim" x="126" y="254">  base    knowl-slm-1b</text>
       <text class="scr-dim" x="126" y="270">  method  lora r=16</text>
@@ -338,6 +343,7 @@
     <div class="scale__hero reveal">
       <p class="hero-fig" data-count="10" data-suffix="M">0M</p>
       <p class="hero-fig__l">calls a day, today &nbsp;·&nbsp; approx.</p>
+      <p class="scrawl scrawl--fig">this is the number everything else has to survive</p>
       <p class="hero-fig__n">up from under 500,000 a day when I joined in January 2025 — a
         20&times; move in the number every system here has to survive.</p>
     </div>
@@ -650,6 +656,7 @@
       <header class="demo__head">
         <p class="demo__ix mono">03 / End of utterance</p>
         <h3 class="demo__t">What I replaced the timeout&nbsp;with</h3>
+        <p class="scrawl scrawl--eou">turn the sound on for this one</p>
         <button class="demo__replay mono" type="button" data-replay="eou">replay</button>
       </header>
       <div class="demo__stage">

@@ -5,67 +5,70 @@
 
 /* ── tokens ───────────────────────────────────────────────── */
 :root{
-  /* A phosphor screen. Very dark, slightly cool, and everything that
-     carries signal is the same green the trace is. */
-  --ink:        #05080A;
-  --surface:    #0A1013;
-  --surface-2:  #0E171A;
-  --line:       rgba(61,245,160,.15);
-  --line-2:     rgba(61,245,160,.30);
-  --grid:       rgba(61,245,160,.065);
-  --grid-2:     rgba(61,245,160,.13);
-  --text:       #D8FFEC;
-  --muted:      #8FCCAE;
-  --dim:        #639A82;
-  --accent:     #3DF5A0;
-  --accent-hi:  #A6FFD6;
-  --accent-ink: #04120B;
-  --accent-sft: rgba(61,245,160,.11);
-  --warn:       #FFB020;
-  --signal:     #3DF5A0;
-  --glow:       0 0 14px rgba(61,245,160,.40);
-  --glow-soft:  0 0 22px rgba(61,245,160,.18);
-  --scan:       .055;
-  --grain:      .022;
+  /* Paper, not a screen. Warm stock, blueprint ink, and one hot
+     colour kept for the thing that went wrong. */
+  --ink:        #EDE7D8;
+  --surface:    #F8F4E9;
+  --surface-2:  #DFD6BF;
+  --line:       rgba(24,21,16,.16);
+  --line-2:     rgba(24,21,16,.34);
+  --grid:       rgba(26,56,190,.045);
+  --grid-2:     rgba(26,56,190,.085);
+  --text:       #181510;
+  --muted:      #544C3C;
+  --dim:        #8A8070;
+  --accent:     #1A38BE;
+  --accent-hi:  #0C1F86;
+  --accent-ink: #F8F4E9;
+  --accent-sft: rgba(26,56,190,.09);
+  --warn:       #C0360B;
+  --signal:     #1A38BE;
+  --glow:       none;
+  --glow-soft:  none;
+  --scan:       0;
+  --grain:      .05;
+  --wood:       #C9BB9C;
+  --wood-2:     #D9CEB4;
 
-  /* Instrument panels are lettered in one face. Body copy is not, because
-     a page of monospace prose is a punishment. */
-  --ff-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* A serif with a wonk in it, because nothing optimises its way
+     to a serif with a wonk in it. */
+  --ff-display: "Fraunces", Georgia, "Times New Roman", serif;
   --ff-body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ff-read:    "VT323", "JetBrains Mono", ui-monospace, monospace;
+  --ff-read:    "Fraunces", Georgia, serif;
+  --ff-hand:    "Caveat", "Bradley Hand", cursive;
 
   --pad:    clamp(20px, 5.2vw, 80px);
   --maxw:   1180px;
   --ease:   cubic-bezier(.22,1,.36,1);
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Light is not a lit-up scope — it is the paper coming out of a strip-chart
-   recorder: cream stock, green ink, the same instrument either way. */
-[data-theme="light"]{
-  --ink:        #F3F0E6;
-  --surface:    #FBF9F2;
-  --surface-2:  #EDE9DB;
-  --line:       rgba(10,80,52,.20);
-  --line-2:     rgba(10,80,52,.38);
-  --grid:       rgba(10,80,52,.09);
-  --grid-2:     rgba(10,80,52,.17);
-  --text:       #0E1F17;
-  --muted:      #3F6453;
-  --dim:        #6A8878;
-  --accent:     #067A46;
-  --accent-hi:  #0A5B35;
-  --accent-ink: #FBF9F2;
-  --accent-sft: rgba(6,122,70,.10);
-  --warn:       #A8560B;
-  --signal:     #067A46;
-  --glow:       none;
-  --glow-soft:  none;
-  --scan:       0;
-  --grain:      .030;
-  color-scheme: light;
+/* Night shift: the same drawing, done in the dark. */
+[data-theme="dark"]{
+  --ink:        #15130F;
+  --surface:    #1E1B15;
+  --surface-2:  #2A251C;
+  --line:       rgba(242,237,225,.16);
+  --line-2:     rgba(242,237,225,.32);
+  --grid:       rgba(150,170,255,.05);
+  --grid-2:     rgba(150,170,255,.09);
+  --text:       #F3EEE2;
+  --muted:      #BDB4A0;
+  --dim:        #897F6C;
+  --accent:     #8AA2FF;
+  --accent-hi:  #B9C6FF;
+  --accent-ink: #15130F;
+  --accent-sft: rgba(138,162,255,.12);
+  --warn:       #FF7A45;
+  --signal:     #8AA2FF;
+  --glow:       0 0 16px rgba(138,162,255,.30);
+  --glow-soft:  0 0 22px rgba(138,162,255,.14);
+  --grain:      .035;
+  --wood:       #2A2318;
+  --wood-2:     #342B1D;
+  color-scheme: dark;
 }
 
 /* ── reset ────────────────────────────────────────────────── */
@@ -930,7 +933,7 @@ body{
 .icon-btn{ border-radius:3px; }
 .btn{ border-radius:3px; font-family:var(--ff-mono); font-size:.72rem; letter-spacing:.11em; text-transform:uppercase; }
 .btn--solid{ box-shadow:var(--glow-soft); }
-.btn--solid:hover{ box-shadow:0 0 26px rgba(61,245,160,.45); }
+.btn--solid:hover{ box-shadow:0 0 26px color-mix(in srgb, var(--accent) 35%, transparent); }
 
 /* ── the name, lit ────────────────────────────────────────── */
 .hero__name{
@@ -940,7 +943,7 @@ body{
   letter-spacing:-.02em;
   text-transform:uppercase;
   color:var(--accent-hi);
-  text-shadow:0 0 28px rgba(61,245,160,.30);
+  text-shadow:0 0 28px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 [data-theme="light"] .hero__name{ color:var(--text); text-shadow:none; }
 
@@ -998,8 +1001,8 @@ body{
 
 /* ── stage track as channel buttons ───────────────────────── */
 .stage__bar{ border-radius:2px; background:var(--surface); }
-.stage.is-live .stage__bar{ box-shadow:0 0 22px rgba(61,245,160,.5); }
-.stage.is-picked .stage__bar{ box-shadow:0 0 0 1px var(--accent), 0 0 18px rgba(61,245,160,.35); }
+.stage.is-live .stage__bar{ box-shadow:0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.stage.is-picked .stage__bar{ box-shadow:0 0 0 1px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); }
 .snav{ border-radius:3px; font-family:var(--ff-mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; }
 .snav.is-active{ box-shadow:var(--glow-soft); }
 
@@ -1415,10 +1418,8 @@ svg.desk .tag circle{ fill:var(--accent); }
 svg.desk .ln{ fill:none; stroke:var(--dim); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 svg.desk .ln-b{ fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 svg.desk .fill-d{ fill:var(--surface); }
-svg.desk .fill-w{ fill:#1A1410; }
-svg.desk .fill-w2{ fill:#241B14; }
-[data-theme="light"] svg.desk .fill-w{ fill:#D9CFB8; }
-[data-theme="light"] svg.desk .fill-w2{ fill:#E6DCC6; }
+svg.desk .fill-w{ fill:var(--wood); }
+svg.desk .fill-w2{ fill:var(--wood-2); }
 svg.desk .glow{ stroke:var(--accent); }
 svg.desk .scr{ font:500 9px var(--ff-mono); fill:var(--accent); }
 svg.desk .scr-dim{ font:500 9px var(--ff-mono); fill:var(--dim); }
@@ -1496,3 +1497,155 @@ svg.desk{ margin-top:0; flex:1 1 auto; min-height:0; max-height:none; }
 /* never let the desk run off the bottom of the first screen */
 svg.desk{ max-height:max(230px, calc(100svh - 520px)); }
 @media (max-width: 860px){ svg.desk{ max-height:none; } }
+
+/* ═══════════════════════════════════════════════════════════
+   PAPER — the layer that stops this looking optimised
+
+   Nothing here makes the page work better. It makes it look like
+   a person laid it out: things sit slightly off-square, the rules
+   are drawn rather than rendered, the big numbers are rude about
+   it, and someone has written in the margins.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── the stock ────────────────────────────────────────────── */
+body{
+  background-color:var(--ink);
+  background-image:none;
+  font-family:var(--ff-body);
+}
+.grain{
+  inset:0; opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+[data-theme="dark"] .grain{ mix-blend-mode:screen; opacity:.03; }
+
+/* ── type: a serif that is not neutral about anything ─────── */
+.hero__name, .section__title, .contact__title, .demo__t,
+.panel__title, .tl__role, .card__title, .hero-fig, .stat__n, .imp__v, .bar__val{
+  font-family:var(--ff-display);
+  font-variation-settings:"SOFT" 28, "WONK" 1;
+  text-transform:none;
+  letter-spacing:-.022em;
+  text-shadow:none;
+}
+.hero__name{
+  font-weight:700; font-size:clamp(2.6rem, 7.6vw, 6rem);
+  line-height:.92; color:var(--text);
+}
+.section__title{ font-weight:600; font-size:clamp(2rem, 5.4vw, 3.6rem); line-height:1.02; }
+.hero__lede{ font-family:var(--ff-body); font-weight:400; }
+.hero__lede em{
+  font-family:var(--ff-display); font-style:italic; font-weight:500;
+  font-size:1.04em; text-transform:none; letter-spacing:-.02em; color:var(--accent);
+}
+.hero__lede em::before, .hero__lede em::after,
+.contact__title em::before, .contact__title em::after{ content:none; }
+.contact__title em{ font-family:var(--ff-display); font-style:italic; font-size:1em; color:var(--accent); }
+.demo__t, .panel__title, .tl__role, .card__title{ font-weight:600; }
+
+/* ── rules drawn, not rendered ────────────────────────────── */
+.section{
+  border-top:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.6 C 120 1.1, 240 3.4, 360 2.1 S 520 1.2, 600 2.7' fill='none' stroke='%23181510' stroke-opacity='.34' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-repeat:repeat-x; background-position:top left; background-size:600px 4px;
+}
+[data-theme="dark"] .section{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='4' preserveAspectRatio='none'%3E%3Cpath d='M0 2.6 C 120 1.1, 240 3.4, 360 2.1 S 520 1.2, 600 2.7' fill='none' stroke='%23F3EEE2' stroke-opacity='.3' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+.section__head .kicker::after{ content:none; }
+.section__head{ padding-top:clamp(28px,4vw,46px); }
+
+/* ── nothing sits perfectly square ────────────────────────── */
+.card:nth-child(3n+1){ transform:rotate(-.5deg); }
+.card:nth-child(3n+2){ transform:rotate(.35deg); }
+.card:nth-child(3n+3){ transform:rotate(-.2deg); }
+a.card:hover{ transform:rotate(0deg) translateY(-5px); }
+.stat:nth-child(odd){ transform:rotate(.4deg); }
+.stat:nth-child(even){ transform:rotate(-.3deg); }
+.chart{ transform:rotate(-.35deg); }
+.demo:nth-of-type(odd){ transform:rotate(.25deg); }
+.demo:nth-of-type(even){ transform:rotate(-.3deg); }
+.turn__script{ transform:rotate(-.25deg); }
+
+.card, .stat, .chart, .demo, .panel, .turn__script, .deskNote, .story{
+  border-radius:2px;
+  box-shadow:3px 4px 0 -1px var(--line);
+}
+[data-theme="dark"] .card, [data-theme="dark"] .stat, [data-theme="dark"] .chart,
+[data-theme="dark"] .demo{ box-shadow:3px 4px 0 -1px rgba(0,0,0,.5); }
+.card::after, .stat::after{ content:none; }
+
+/* ── the numbers are rude about it ────────────────────────── */
+.hero-fig{
+  font-size:clamp(5rem, 22vw, 15rem);
+  font-weight:800; line-height:.78; letter-spacing:-.055em;
+  margin-left:-.055em;
+  color:var(--accent);
+}
+.stat__n{ font-weight:700; font-size:clamp(2.4rem,5.4vw,3.4rem); color:var(--accent); }
+.imp__v{ font-weight:700; color:var(--accent); }
+.bar__val{ font-weight:700; }
+
+/* ── someone has written in the margins ───────────────────── */
+.scrawl{
+  font-family:var(--ff-hand); font-weight:600;
+  font-size:clamp(1rem,1.7vw,1.35rem); line-height:1.15;
+  color:var(--warn);
+  position:absolute; pointer-events:none;
+  max-width:19ch;
+}
+.scrawl::after{
+  content:""; position:absolute;
+  width:54px; height:34px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M2 4 C 18 2, 34 10, 44 24' fill='none' stroke='%23C0360B' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M44 24 l-9 -3 M44 24 l1 -9' fill='none' stroke='%23C0360B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+}
+[data-theme="dark"] .scrawl::after{ filter:hue-rotate(-8deg) brightness(1.5); }
+
+/* ── chips and pills stop being capsules ──────────────────── */
+.chips li, .snav, .btn, .icon-btn, .demo__replay, .chart__toggle, .story__stop{
+  border-radius:2px; text-transform:none; letter-spacing:.02em;
+}
+.chips li{ font-family:var(--ff-mono); font-size:.68rem; }
+.btn{ font-family:var(--ff-mono); font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; }
+.btn--solid{ box-shadow:3px 4px 0 -1px var(--accent-hi); }
+.btn--solid:hover{ box-shadow:1px 2px 0 -1px var(--accent-hi); }
+.nav__links a{ text-transform:none; letter-spacing:.04em; font-size:.8rem; }
+.nav__mark{ font-family:var(--ff-display); font-weight:700; text-transform:none; letter-spacing:-.02em; font-size:1rem; }
+
+/* ── the desk, as a drawing on paper ──────────────────────── */
+svg.desk{ filter:url(#rough); }
+svg.desk .ln, svg.desk .ln-b{ stroke:var(--text); }
+svg.desk .ln{ opacity:.62; }
+svg.desk .scr{ fill:var(--accent); }
+svg.desk .scr-dim{ fill:var(--muted); }
+svg.desk .meter-n{ font-family:var(--ff-display); font-weight:700; font-size:26px; fill:var(--accent); }
+svg.desk .tag text{ font-family:var(--ff-hand); font-size:19px; letter-spacing:0; fill:var(--warn); }
+svg.desk .tag line, svg.desk .tag circle{ stroke:var(--warn); fill:var(--warn); }
+svg.desk .obj:hover .body{ filter:none; transform:translateY(-8px) rotate(-.6deg); }
+
+@media (prefers-reduced-motion: reduce){
+  .card, .stat, .chart, .demo, .turn__script{ transform:none !important; }
+}
+@media (max-width: 760px){
+  .scrawl{ display:none; }
+}
+
+/* where the margin notes sit */
+.scrawl--desk{ top:calc(100svh - 190px); right:var(--pad); transform:rotate(-3deg); text-align:right; }
+.scrawl--desk::after{ right:-10px; bottom:-30px; transform:rotate(104deg); }
+.scrawl--fig{ position:static; display:block; margin-top:18px; transform:rotate(-1.6deg); max-width:24ch; }
+.scrawl--fig::after{ display:none; }
+.scrawl--eou{ position:static; display:block; margin:-6px 0 14px; transform:rotate(-1.2deg); }
+.scrawl--eou::after{ display:none; }
+.scale__hero{ position:relative; }
+@media (max-width: 860px){ .scrawl--desk{ display:none; } }
+
+/* the note sits inside the page, not off the edge of it */
+.scrawl--desk{
+  top:auto; bottom:clamp(14px,3vh,38px);
+  right:calc(var(--pad) + 64px);
+  max-width:14ch;
+}
+.scrawl--desk::after{ right:-54px; bottom:4px; transform:rotate(142deg); }
+@media (max-width:1100px){ .scrawl--desk{ display:none; } }
