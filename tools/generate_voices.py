@@ -47,6 +47,37 @@ LINES = [
                                    "और लेट फ़ीस भी लग सकती है, इसलिए"),
 ]
 
+# ── the narration ─────────────────────────────────────────────────────────
+# One file per beat. The site times each chapter to its clip's real duration,
+# so the visuals land on the sentence rather than near it — which is only
+# possible if the beats are separate renders.
+STORY = [
+    ("story-01", "I'm Archit Ojha. I build voice agents. The kind that call you "
+                 "about a loan, and expect you to talk back."),
+    ("story-02", "When I joined Knowl, the platform was placing under half a million "
+                 "calls a day. Today it runs around ten million."),
+    ("story-03", "I didn't scale that alone. But most of what makes the number "
+                 "possible is the part I own."),
+    ("story-04", "We started the way everyone starts, stitching other people's pieces "
+                 "together. That works until it doesn't. So I built ours instead. "
+                 "One integrated system, rather than a framework's seams."),
+    ("story-05", "The telephony belonged to a vendor, and it was expensive. I rebuilt "
+                 "it on FreeSWITCH, and took the per-call cost down by a hundred percent."),
+    ("story-06", "The model that carries the conversation, I train myself. Small ones, "
+                 "fine-tuned for one job, so the answer comes back in four hundred "
+                 "milliseconds instead of two seconds. On a phone call, that difference "
+                 "is the whole product."),
+    ("story-07", "And the hardest problem isn't the model at all. It's knowing when "
+                 "you've finished speaking. A pause isn't an ending. People stop to "
+                 "think, to read a number off a card. A timer can't tell the difference. "
+                 "So I replaced the timer with models that can."),
+    ("story-08", "Before this, two and a half years at N C R Voyix, building analytics "
+                 "for retail checkout. Before that, I I T Indore."),
+    ("story-09", "That's the short version. The rest of this page is the long one. And "
+                 "if you're building something that has to answer right now, I'd like "
+                 "to hear about it."),
+]
+
 
 def credential():
     for n in ENV_NAMES:
@@ -81,6 +112,7 @@ def pick_voices(cred):
     if agent and caller:
         return agent, caller
 
+
     try:
         data = json.loads(req("/voices", cred).read())
     except Exception as e:
@@ -111,14 +143,42 @@ def main():
     print(f"agent  : {agent_voice}")
     print(f"caller : {caller_voice}\n")
 
+    narrator = os.environ.get("CARTESIA_NARRATOR_VOICE") or pick_narrator(cred)
+    print(f"narrator: {narrator}\n")
+
     OUT.mkdir(parents=True, exist_ok=True)
 
-    for name, who, text in LINES:
+    render(cred, model, LINES, "hi",
+           {"agent": agent_voice, "caller": caller_voice})
+    render(cred, model, [(n, "narrator", t) for n, t in STORY], "en",
+           {"narrator": narrator})
+
+    print(f"\nWrote {len(LINES) + len(STORY)} clips to {OUT}")
+    print("Reload the site — it picks them up automatically.")
+
+
+def pick_narrator(cred):
+    """An English voice for the narration. Archit is male, so prefer one."""
+    try:
+        data = json.loads(req("/voices", cred).read())
+    except Exception:
+        return None
+    items = data.get("data", data) if isinstance(data, dict) else data
+    eng = [v for v in items if (v.get("language") or "").startswith("en")] or items
+    masc = [v for v in eng if (v.get("gender") or "").lower() == "male"]
+    pool = masc or eng
+    if not pool:
+        sys.exit("No English voice found. Set CARTESIA_NARRATOR_VOICE and run again.")
+    return pool[0]["id"]
+
+
+def render(cred, model, lines, language, voices):
+    for name, who, text in lines:
         body = {
             "model_id": model,
             "transcript": text,
-            "voice": {"mode": "id", "id": agent_voice if who == "agent" else caller_voice},
-            "language": "hi",
+            "voice": {"mode": "id", "id": voices[who]},
+            "language": language,
             # 8 kHz would be truer to a phone line, but the site applies its own
             # telephony band-pass and wants the headroom to do it with.
             "output_format": {
@@ -135,10 +195,7 @@ def main():
 
         path = OUT / f"{name}.mp3"
         path.write_bytes(audio)
-        print(f"  {path.name:<20} {len(audio)/1024:6.1f} KB   {text}")
-
-    print(f"\nWrote {len(LINES)} clips to {OUT}")
-    print("Reload the site — it picks them up automatically.")
+        print(f"  {path.name:<20} {len(audio)/1024:6.1f} KB   {text[:62]}")
 
 
 if __name__ == "__main__":

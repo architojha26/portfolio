@@ -1323,3 +1323,58 @@ body{ overflow-x:clip; }
   .scrub__pin .stage.is-live .stage__bar{ height:36px; }
   .scrub__pin .hero__cta{ gap:9px; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   THE NARRATED TOUR
+   A transport bar across the bottom: where we are, what is
+   being said, and a way out.
+   ═══════════════════════════════════════════════════════════ */
+.btn--play{ padding-left:17px; }
+.btn__sub{
+  font-size:.62rem; opacity:.62; letter-spacing:.12em;
+  padding-left:9px; margin-left:3px; border-left:1px solid currentColor;
+}
+
+.story{
+  position:fixed; left:0; right:0; bottom:0; z-index:110;
+  background:color-mix(in srgb, var(--ink) 93%, transparent);
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-top:1px solid var(--line-2);
+  animation:storyIn .45s var(--ease);
+}
+@keyframes storyIn{ from{ transform:translateY(100%) } to{ transform:none } }
+
+.story__track{ height:2px; background:var(--line); }
+.story__fill{
+  display:block; height:100%; width:0;
+  background:var(--accent); box-shadow:var(--glow);
+  transition:width .12s linear;
+}
+.story__row{
+  display:flex; align-items:center; gap:clamp(14px,3vw,28px);
+  padding:14px var(--pad) 16px;
+  max-width:var(--maxw); margin:0 auto;
+}
+.story__n{ color:var(--accent); flex:none; text-shadow:var(--glow-soft); }
+.story__cap{
+  flex:1; min-width:0; color:var(--text);
+  font-size:clamp(.88rem,1.6vw,1.02rem); line-height:1.45;
+}
+.story__stop{
+  flex:none; color:var(--dim); border:1px solid var(--line);
+  border-radius:3px; padding:6px 13px;
+  transition:color .2s, border-color .2s;
+}
+.story__stop:hover{ color:var(--accent); border-color:var(--accent); }
+
+/* while the tour runs, the page gets out of its own way */
+.story-on .scrub__cue, .story-on .xhair{ opacity:0 !important; }
+.story-on body{ scroll-behavior:smooth; }
+
+@media (max-width: 760px){
+  .story__row{ flex-wrap:wrap; gap:8px 14px; padding:12px var(--pad) 14px; }
+  .story__cap{ order:3; width:100%; font-size:.86rem; }
+  .story__stop{ margin-left:auto; }
+}
+@media (prefers-reduced-motion: reduce){ .story{ animation:none; } }

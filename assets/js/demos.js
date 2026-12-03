@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   demos.js — the three turn-taking problems, running.
+   demos.js — the turn-taking work, running.
 
    VAD    : the stream arrives as frames; each gets one bit.
    EOU    : the same caller audio judged twice — a fixed silence
@@ -372,116 +372,7 @@
     }
   };
 
-  /* ═══════════════════════════════════════════════════════
-     DEMO 4 — DECODING: one token at a time
-
-     The sentence the agent says in the hero, built the way the
-     model actually builds it: a distribution each step, one
-     commitment, then the next distribution.
-     ═══════════════════════════════════════════════════════ */
-  var STEPS = [
-    { tok: 'Aapki',    c: [['Aapki', .62], ['Aapka', .21], ['Sir', .09], ['Ji', .05], ['Haan', .03]] },
-    { tok: 'next',     c: [['next', .54], ['agli', .27], ['EMI', .11], ['payment', .05], ['due', .03]] },
-    { tok: 'EMI',      c: [['EMI', .81], ['kist', .09], ['installment', .05], ['amount', .03], ['loan', .02]] },
-    { tok: '12',       c: [['12', .47], ['15', .19], ['10', .14], ['5', .12], ['20', .08]] },
-    { tok: 'December', c: [['December', .73], ['Dec', .12], ['tareekh', .08], ['ko', .04], ['tak', .03]] },
-    { tok: 'ko',       c: [['ko', .69], ['tak', .17], ['se', .07], ['par', .04], ['ke', .03]] },
-    { tok: 'due',      c: [['due', .86], ['pending', .07], ['baaki', .04], ['deni', .02], ['payable', .01]] },
-    { tok: 'hai',      c: [['hai', .91], ['hogi', .05], ['thi', .02], ['hain', .01], ['h', .01]] },
-    { tok: '.',        c: [['.', .88], ['।', .07], ['!', .03], [',', .01], ['?', .01]] }
-  ];
-  var STEP_MS = 620;
-
-  var tokens = {
-    dur: function () { return (STEPS.length * STEP_MS + 1600) / 1000; },
-    schedule: function () { return []; },
-    draw: function (c, W, H, t, dur, read) {
-      var now = clamp(t, 0, dur);
-      var idx = Math.min(STEPS.length - 1, Math.floor((now * 1000) / STEP_MS));
-      var within = clamp(((now * 1000) % STEP_MS) / STEP_MS, 0, 1);
-      var finished = (now * 1000) >= STEPS.length * STEP_MS;
-
-      /* ── left: the distribution for the token being chosen ── */
-      var colW = Math.min(W * .46, 330);
-      var step = STEPS[idx];
-      var rowH = 20, top = H * .22;
-
-      label(c, 'P( NEXT TOKEN )', 0, H * .10, C.dim);
-
-      step.c.forEach(function (cand, i) {
-        var y = top + i * (rowH + 7);
-        var chosen = i === 0;
-        var grow = chosen ? ease(clamp(within * 2.4, 0, 1)) : 1;
-        var w = Math.max(2, cand[1] * (colW - 86) * grow);
-
-        /* the bar */
-        c.fillStyle = chosen ? C.accent : C.dim;
-        c.globalAlpha = chosen ? (finished ? .9 : .45 + within * .55) : .33;
-        rr(c, 74, y, w, rowH - 7, 2);
-        c.globalAlpha = 1;
-
-        /* candidate text, right-aligned into a fixed gutter */
-        c.font = '500 11px ui-monospace, "JetBrains Mono", Menlo, monospace';
-        c.textBaseline = 'middle';
-        c.textAlign = 'right';
-        c.fillStyle = chosen ? C.text : C.dim;
-        c.fillText(cand[0].length > 10 ? cand[0].slice(0, 9) + '…' : cand[0], 68, y + (rowH - 7) / 2);
-        c.textAlign = 'left';
-
-        label(c, (cand[1] * 100).toFixed(0).padStart(2, ' ') + '%',
-              74 + w + 7, y + (rowH - 7) / 2, chosen ? C.accent : C.dim, 9);
-      });
-
-      /* ── right: the sentence, as it commits ── */
-      var sx = colW + Math.min(W * .08, 54);
-      label(c, 'COMMITTED', sx, H * .10, C.dim);
-
-      var px = sx, py = H * .26, lineH = 26;
-      c.font = '500 14px ui-monospace, "JetBrains Mono", Menlo, monospace';
-      c.textBaseline = 'middle';
-
-      for (var k = 0; k < STEPS.length; k++) {
-        if (k > idx) break;
-        var txt = STEPS[k].tok;
-        var w2 = c.measureText(txt).width;
-        if (px + w2 + 10 > W) { px = sx; py += lineH; }
-
-        var isNew = k === idx && !finished;
-        if (isNew) {
-          c.globalAlpha = .18; c.fillStyle = C.accent;
-          rr(c, px - 4, py - 11, w2 + 8, 22, 2);
-          c.globalAlpha = 1;
-        }
-        c.fillStyle = isNew ? C.accent : C.text;
-        c.font = '500 14px ui-monospace, "JetBrains Mono", Menlo, monospace';
-        c.fillText(txt, px, py);
-        px += w2 + (txt === '.' ? 2 : 9);
-      }
-
-      /* the caret, while it is still going */
-      if (!finished && Math.floor(now * 2.4) % 2 === 0) {
-        c.fillStyle = C.accent;
-        c.fillRect(px + 1, py - 9, 2, 18);
-      }
-
-      /* ── the budget bar along the bottom ── */
-      var by = H - 16;
-      c.fillStyle = C.line;
-      c.fillRect(sx, by, W - sx, 1);
-      var spent = clamp((now * 1000) / (STEPS.length * STEP_MS), 0, 1);
-      c.fillStyle = C.accent;
-      c.globalAlpha = .8;
-      rr(c, sx, by - 2, (W - sx) * spent, 4, 2);
-      c.globalAlpha = 1;
-      label(c, 'TOKENS ' + Math.min(idx + 1, STEPS.length) + '/' + STEPS.length, sx, by - 16, C.dim, 9);
-
-      if (finished) read('committed · the whole sentence, one token at a time');
-      else read('step ' + (idx + 1) + ' · chose “' + step.tok + '” at ' +
-                (step.c[0][1] * 100).toFixed(0) + '%');
-    }
-  };
-
-  var KINDS = { vad: vad, barge: barge, eou: eou, tokens: tokens };
+  var KINDS = { vad: vad, barge: barge, eou: eou };
 
   /* ═══════════════════════════════════════════════════════
      runner

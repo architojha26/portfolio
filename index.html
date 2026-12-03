@@ -35,10 +35,10 @@
     <span>Archit Ojha</span>
   </a>
   <nav class="nav__links" aria-label="Sections">
-    <a href="#stack">Stack</a>
-    <a href="#how">How</a>
-    <a href="#model">Model</a>
     <a href="#scale">Scale</a>
+    <a href="#stack">Mine</a>
+    <a href="#model">Model</a>
+    <a href="#how">Built</a>
     <a href="#work">Work</a>
     <a href="#projects">Projects</a>
     <a href="#toolkit">Toolkit</a>
@@ -84,7 +84,11 @@
     </p>
 
     <div class="hero__cta reveal" data-delay="4">
-      <a class="btn btn--solid magnet" href="#stack">See the stack</a>
+      <button class="btn btn--solid magnet btn--play" id="storyPlay" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        Hear it from me
+        <span class="btn__sub mono">86s</span>
+      </button>
       <a class="btn btn--ghost magnet" href="assets/resume/Archit-Ojha-CV.pdf" target="_blank" rel="noopener">
         Download CV
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4.5 19.5h15"/></svg>
@@ -142,16 +146,68 @@
   </div>
 </section>
 
+<!-- ───────────────────────── SCALE ───────────────────────── -->
+<section class="section" id="scale">
+  <div class="section__head reveal">
+    <p class="kicker mono">01 — Scale</p>
+    <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
+    <p class="section__dek">
+      When I joined in January 2025, Knowl was placing under 500,000 calls a day. It now
+      runs around ten million. Nothing on this page is interesting on its own — it is
+      interesting because all of it has to keep working as that number moves.
+    </p>
+  </div>
+
+  <div class="scale">
+    <!-- hero figure -->
+    <div class="scale__hero reveal">
+      <p class="hero-fig" data-count="10" data-suffix="M">0M</p>
+      <p class="hero-fig__l">calls a day, today &nbsp;·&nbsp; approx.</p>
+      <p class="hero-fig__n">up from under 500,000 a day when I joined in January 2025 — a
+        20&times; move in the number every system here has to survive.</p>
+    </div>
+
+    <!-- before / after comparison -->
+    <figure class="chart reveal" data-delay="1" aria-labelledby="chartCap">
+      <figcaption class="chart__cap" id="chartCap">
+        <span class="mono">calls placed per day</span>
+        <button class="chart__toggle mono" type="button" aria-expanded="false" aria-controls="chartTable">table</button>
+      </figcaption>
+
+      <!-- the data, authored as a table: readable without JavaScript,
+           and the source the bars are drawn from -->
+      <table class="chart__table" id="chartTable">
+        <caption class="vh">Calls placed per day at Knowl, when Archit joined and today</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Calls per day</th></tr>
+        </thead>
+        <tbody>
+          <tr data-value="471621" data-label="&lt; 0.5M"><th scope="row">January 2025 — when I joined</th><td>under 500,000</td></tr>
+          <tr data-value="10000000" data-label="10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
+        </tbody>
+      </table>
+
+      <div class="chart__plot" id="chartPlot" aria-hidden="true"></div>
+    </figure>
+  </div>
+
+  <div class="stats reveal" data-delay="2">
+    <div class="stat"><p class="stat__n" data-count="20" data-suffix="&times;">0&times;</p><p class="stat__l">growth in daily call volume since January 2025</p></div>
+    <div class="stat"><p class="stat__n" data-count="100" data-suffix="%">0%</p><p class="stat__l">dynamic cost reduction on Knowl's telephony</p></div>
+    <div class="stat"><p class="stat__n">24 / 7</p><p class="stat__l">sustained voice workloads, self-hosted</p></div>
+    <div class="stat"><p class="stat__n">&lt; 1s</p><p class="stat__l">the budget a conversational turn has to fit inside</p></div>
+  </div>
+</section>
+
 <!-- ───────────────────────── STACK ───────────────────────── -->
 <section class="section" id="stack">
   <div class="section__head reveal">
-    <p class="kicker mono">01 — The stack</p>
-    <h2 class="section__title" data-lines>Five stages, one&nbsp;budget</h2>
+    <p class="kicker mono">02 — What I own</p>
+    <h2 class="section__title" data-lines>Which parts are&nbsp;mine</h2>
     <p class="section__dek">
-      A voice agent is not one model. It is a chain, and the chain has a deadline —
-      if the pause before the answer stretches past about a second, the person on the
-      other end stops believing in the conversation. Here is where I spend my time,
-      and where I don't.
+      A voice agent is a chain with a deadline, and I do not own all of it. Three of
+      these five are mine to build and answer for; one I integrate and do not pretend
+      otherwise. Pick a stage and I will tell you which it is.
     </p>
   </div>
 
@@ -247,118 +303,21 @@
   </div>
 </section>
 
-<!-- ───────────────────────── HOW IT WORKS ───────────────────────── -->
-<section class="section" id="how">
-  <div class="section__head reveal">
-    <p class="kicker mono">02 — How it works</p>
-    <h2 class="section__title" data-lines>Three problems nobody sees</h2>
-    <p class="section__dek">
-      Everything above is abstract until you watch it fail. These are the three pieces of
-      turn-taking I spend the most time on, each running as the thing it actually is.
-      Both voices here are agents — the caller is simulated too.
-    </p>
-  </div>
-
-  <div class="demos">
-
-    <!-- ── VAD ── -->
-    <article class="demo reveal">
-      <header class="demo__head">
-        <p class="demo__ix mono">01 / VAD</p>
-        <h3 class="demo__t">It only ever sees small&nbsp;pieces</h3>
-        <button class="demo__replay mono" type="button" data-replay="vad">replay</button>
-      </header>
-      <div class="demo__stage">
-        <p class="rail rail--in mono"><span>CH1 · STREAM</span><span class="rail__run">● RUN</span></p>
-        <canvas class="demo__c" data-demo="vad"></canvas>
-        <p class="demo__read mono" data-read="vad">&nbsp;</p>
-      </div>
-      <p class="demo__p">
-        Voice activity detection never gets a sentence. It gets the stream in slices a few
-        tens of milliseconds long, and labels each one speech or silence. That single bit,
-        thousands of times a minute, is what everything downstream is built on — so it has
-        to be cheap, and it has to be right about the quiet parts of loud rooms.
-      </p>
-    </article>
-
-    <!-- ── BARGE-IN ── -->
-    <article class="demo reveal">
-      <header class="demo__head">
-        <p class="demo__ix mono">02 / Barge-in</p>
-        <h3 class="demo__t">Stop. Mid&#8209;word if you&nbsp;have&nbsp;to</h3>
-        <button class="demo__replay mono" type="button" data-replay="barge">replay</button>
-      </header>
-      <div class="demo__stage">
-        <p class="rail rail--in mono"><span>CH1 · AGENT &nbsp; CH2 · CALLER</span><span class="rail__run">● RUN</span></p>
-        <canvas class="demo__c" data-demo="barge"></canvas>
-        <p class="demo__read mono" data-read="barge">&nbsp;</p>
-      </div>
-      <p class="demo__p">
-        The other half of turn-taking. The moment the caller speaks over the agent, the
-        agent has to stop — not finish the clause, not fade out politely, stop. Audio
-        already queued downstream has to be dropped, and whatever the agent had said out
-        loud is the only thing it can assume the caller heard.
-      </p>
-    </article>
-
-    <!-- ── EOU ── -->
-    <article class="demo demo--wide reveal">
-      <header class="demo__head">
-        <p class="demo__ix mono">03 / End of utterance</p>
-        <h3 class="demo__t">A pause is not an&nbsp;ending</h3>
-        <button class="demo__replay mono" type="button" data-replay="eou">replay</button>
-      </header>
-      <div class="demo__stage">
-        <p class="rail rail--in mono"><span>CH1 · CALLER &nbsp; CH2 · TIMEOUT &nbsp; CH3 · MODEL</span><span class="rail__run">● RUN</span></p>
-        <canvas class="demo__c demo__c--tall" data-demo="eou"></canvas>
-        <p class="demo__read mono" data-read="eou">&nbsp;</p>
-      </div>
-      <p class="demo__p">
-        The caller stops to think, to read a number off a card, to tell someone in the room
-        to be quiet. A fixed silence timeout hears all of that as the end of the sentence
-        and cuts in — which is the single fastest way to make a system feel stupid. An
-        end-of-utterance model reads what came before the gap and holds on, so the agent
-        answers the sentence the caller actually meant to finish.
-      </p>
-    </article>
-
-  </div>
-</section>
-
 <!-- ───────────────────────── THE MODEL ───────────────────────── -->
 <section class="section" id="model">
   <div class="section__head reveal">
     <p class="kicker mono">03 — The model</p>
-    <h2 class="section__title" data-lines>One token at a&nbsp;time</h2>
+    <h2 class="section__title" data-lines>Small, and fine-tuned, on&nbsp;purpose</h2>
     <p class="section__dek">
-      The part I spend most of my time on. A small model, fine-tuned for one job, has to
-      produce the next word and then the one after that, fast enough that the caller never
-      notices it thinking. Here is what it is actually doing.
+      A big model answering in two seconds is worse, on a phone call, than a small one
+      answering in four hundred milliseconds — and a small model is only good enough if
+      someone trains it to be. That is the trade I spend my time winning. These are the
+      methods I have used to win it.
     </p>
   </div>
 
-  <article class="demo demo--wide reveal">
-    <header class="demo__head">
-      <p class="demo__ix mono">04 / Decoding</p>
-      <h3 class="demo__t">Picking the next&nbsp;token</h3>
-      <button class="demo__replay mono" type="button" data-replay="tokens">replay</button>
-    </header>
-    <div class="demo__stage">
-      <p class="rail rail--in mono"><span>TOP-5 CANDIDATES</span><span>GREEDY DECODE</span><span class="rail__run">● RUN</span></p>
-      <canvas class="demo__c demo__c--tall" data-demo="tokens"></canvas>
-      <p class="demo__read mono" data-read="tokens">&nbsp;</p>
-    </div>
-    <p class="demo__p">
-      Every token is a distribution over the whole vocabulary, and the model commits to one
-      before it can start the next. Two things follow. The first is that quality is decided
-      long before decoding — by what the model was trained on. The second is that a big
-      model answering in two seconds is worse, on a phone call, than a small one answering
-      in four hundred milliseconds. That trade is most of why this work exists.
-    </p>
-  </article>
-
   <div class="train reveal" data-delay="1">
-    <p class="train__h mono">Training methods I've worked with</p>
+    <p class="train__h mono">How I train them</p>
     <ol class="train__list">
       <li class="trn">
         <p class="trn__k mono">SFT</p>
@@ -404,56 +363,83 @@
   </div>
 </section>
 
-<!-- ───────────────────────── SCALE ───────────────────────── -->
-<section class="section" id="scale">
+<!-- ───────────────────────── HOW IT WORKS ───────────────────────── -->
+<section class="section" id="how">
   <div class="section__head reveal">
-    <p class="kicker mono">04 — Scale</p>
-    <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
+    <p class="kicker mono">04 — What I built</p>
+    <h2 class="section__title" data-lines>Turn-taking is&nbsp;mine</h2>
     <p class="section__dek">
-      When I joined in January 2025, Knowl was placing under 500,000 calls a day. It now
-      runs around ten million. Nothing on this page is interesting on its own — it is
-      interesting because all of it has to keep working as that number moves.
+      The voice-activity infrastructure, the end-of-utterance and pause models, and the
+      barge-in path are the work I was brought in to do and still own. Here they are
+      running, against the naive version I replaced. Both voices are synthetic — the
+      caller is an agent too, generated for this page.
     </p>
   </div>
 
-  <div class="scale">
-    <!-- hero figure -->
-    <div class="scale__hero reveal">
-      <p class="hero-fig" data-count="10" data-suffix="M">0M</p>
-      <p class="hero-fig__l">calls a day, today &nbsp;·&nbsp; approx.</p>
-      <p class="hero-fig__n">up from under 500,000 a day when I joined in January 2025 — a
-        20&times; move in the number every system here has to survive.</p>
-    </div>
+  <div class="demos">
 
-    <!-- before / after comparison -->
-    <figure class="chart reveal" data-delay="1" aria-labelledby="chartCap">
-      <figcaption class="chart__cap" id="chartCap">
-        <span class="mono">calls placed per day</span>
-        <button class="chart__toggle mono" type="button" aria-expanded="false" aria-controls="chartTable">table</button>
-      </figcaption>
+    <!-- ── VAD ── -->
+    <article class="demo reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">01 / VAD</p>
+        <h3 class="demo__t">The infrastructure I&nbsp;own</h3>
+        <button class="demo__replay mono" type="button" data-replay="vad">replay</button>
+      </header>
+      <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · STREAM</span><span class="rail__run">● RUN</span></p>
+        <canvas class="demo__c" data-demo="vad"></canvas>
+        <p class="demo__read mono" data-read="vad">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        Detection never gets a sentence — it gets the stream in slices a few tens of
+        milliseconds long and has to label each one. I own that layer. It runs on every
+        call the platform places, so it has to be cheap enough to be free, and right about
+        the quiet parts of loud rooms. Everything further down the chain inherits whatever
+        it decides.
+      </p>
+    </article>
 
-      <!-- the data, authored as a table: readable without JavaScript,
-           and the source the bars are drawn from -->
-      <table class="chart__table" id="chartTable">
-        <caption class="vh">Calls placed per day at Knowl, when Archit joined and today</caption>
-        <thead>
-          <tr><th scope="col">When</th><th scope="col">Calls per day</th></tr>
-        </thead>
-        <tbody>
-          <tr data-value="471621" data-label="&lt; 0.5M"><th scope="row">January 2025 — when I joined</th><td>under 500,000</td></tr>
-          <tr data-value="10000000" data-label="10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
-        </tbody>
-      </table>
+    <!-- ── BARGE-IN ── -->
+    <article class="demo reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">02 / Barge-in</p>
+        <h3 class="demo__t">Making it stop&nbsp;instantly</h3>
+        <button class="demo__replay mono" type="button" data-replay="barge">replay</button>
+      </header>
+      <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · AGENT &nbsp; CH2 · CALLER</span><span class="rail__run">● RUN</span></p>
+        <canvas class="demo__c" data-demo="barge"></canvas>
+        <p class="demo__read mono" data-read="barge">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        The other half of turn-taking, and the half that is mostly plumbing. Stopping the
+        model is easy; stopping the audio already queued down the line is not. I built the
+        path that drops it and the bookkeeping that follows — whatever actually reached the
+        caller's ear is the only thing the next turn can assume they heard.
+      </p>
+    </article>
 
-      <div class="chart__plot" id="chartPlot" aria-hidden="true"></div>
-    </figure>
-  </div>
+    <!-- ── EOU ── -->
+    <article class="demo demo--wide reveal">
+      <header class="demo__head">
+        <p class="demo__ix mono">03 / End of utterance</p>
+        <h3 class="demo__t">What I replaced the timeout&nbsp;with</h3>
+        <button class="demo__replay mono" type="button" data-replay="eou">replay</button>
+      </header>
+      <div class="demo__stage">
+        <p class="rail rail--in mono"><span>CH1 · CALLER &nbsp; CH2 · TIMEOUT &nbsp; CH3 · MODEL</span><span class="rail__run">● RUN</span></p>
+        <canvas class="demo__c demo__c--tall" data-demo="eou"></canvas>
+        <p class="demo__read mono" data-read="eou">&nbsp;</p>
+      </div>
+      <p class="demo__p">
+        The one I am proudest of. Callers stop to think, to read a number off a card, to
+        tell someone in the room to be quiet — and a fixed silence timeout hears all of it
+        as the end of the sentence. Turn the sound on and press replay: listen to the agent
+        talk over someone who was only breathing. The end-of-utterance and pause models I
+        built read what came before the gap instead, and wait.
+      </p>
+    </article>
 
-  <div class="stats reveal" data-delay="2">
-    <div class="stat"><p class="stat__n" data-count="20" data-suffix="&times;">0&times;</p><p class="stat__l">growth in daily call volume since January 2025</p></div>
-    <div class="stat"><p class="stat__n" data-count="100" data-suffix="%">0%</p><p class="stat__l">dynamic cost reduction on Knowl's telephony</p></div>
-    <div class="stat"><p class="stat__n">24 / 7</p><p class="stat__l">sustained voice workloads, self-hosted</p></div>
-    <div class="stat"><p class="stat__n">&lt; 1s</p><p class="stat__l">the budget a conversational turn has to fit inside</p></div>
   </div>
 </section>
 
@@ -723,6 +709,15 @@
 
 </main>
 
+<div class="story" id="storyBar" hidden role="region" aria-label="Narrated tour">
+  <div class="story__track" aria-hidden="true"><span class="story__fill"></span></div>
+  <div class="story__row">
+    <span class="story__n mono">01 / 09</span>
+    <p class="story__cap" aria-live="polite"></p>
+    <button class="story__stop mono" type="button">stop</button>
+  </div>
+</div>
+
 <footer class="foot">
   <p class="mono">© <span id="yr">2026</span> Archit Ojha</p>
   <p class="mono foot__r">Built from scratch — no template.</p>
@@ -733,5 +728,6 @@
 <script src="assets/js/chart.js" defer></script>
 <script src="assets/js/voice.js" defer></script>
 <script src="assets/js/demos.js" defer></script>
+<script src="assets/js/story.js" defer></script>
 </body>
 </html>
