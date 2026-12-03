@@ -37,6 +37,7 @@
   <nav class="nav__links" aria-label="Sections">
     <a href="#stack">Stack</a>
     <a href="#how">How</a>
+    <a href="#model">Model</a>
     <a href="#scale">Scale</a>
     <a href="#work">Work</a>
     <a href="#projects">Projects</a>
@@ -315,14 +316,93 @@
   </div>
 </section>
 
+<!-- ───────────────────────── THE MODEL ───────────────────────── -->
+<section class="section" id="model">
+  <div class="section__head reveal">
+    <p class="kicker mono">03 — The model</p>
+    <h2 class="section__title" data-lines>One token at a&nbsp;time</h2>
+    <p class="section__dek">
+      The part I spend most of my time on. A small model, fine-tuned for one job, has to
+      produce the next word and then the one after that, fast enough that the caller never
+      notices it thinking. Here is what it is actually doing.
+    </p>
+  </div>
+
+  <article class="demo demo--wide reveal">
+    <header class="demo__head">
+      <p class="demo__ix mono">04 / Decoding</p>
+      <h3 class="demo__t">Picking the next&nbsp;token</h3>
+      <button class="demo__replay mono" type="button" data-replay="tokens">replay</button>
+    </header>
+    <div class="demo__stage">
+      <p class="rail rail--in mono"><span>TOP-5 CANDIDATES</span><span>GREEDY DECODE</span><span class="rail__run">● RUN</span></p>
+      <canvas class="demo__c demo__c--tall" data-demo="tokens"></canvas>
+      <p class="demo__read mono" data-read="tokens">&nbsp;</p>
+    </div>
+    <p class="demo__p">
+      Every token is a distribution over the whole vocabulary, and the model commits to one
+      before it can start the next. Two things follow. The first is that quality is decided
+      long before decoding — by what the model was trained on. The second is that a big
+      model answering in two seconds is worse, on a phone call, than a small one answering
+      in four hundred milliseconds. That trade is most of why this work exists.
+    </p>
+  </article>
+
+  <div class="train reveal" data-delay="1">
+    <p class="train__h mono">Training methods I've worked with</p>
+    <ol class="train__list">
+      <li class="trn">
+        <p class="trn__k mono">SFT</p>
+        <p class="trn__n">Supervised fine-tuning</p>
+        <p class="trn__d">The base layer. Show the model transcripts of the conversation it is
+          supposed to be having, and it learns the shape of the job.</p>
+      </li>
+      <li class="trn">
+        <p class="trn__k mono">LoRA</p>
+        <p class="trn__n">Low-rank adaptation</p>
+        <p class="trn__d">Train a small set of adapter weights instead of the whole model.
+          Cheap enough to run often, which matters more than it sounds — the loop speed is
+          the thing that improves the model.</p>
+      </li>
+      <li class="trn">
+        <p class="trn__k mono">DPO</p>
+        <p class="trn__n">Direct preference optimisation</p>
+        <p class="trn__d">Give it pairs — this reply was better than that one — and optimise
+          the preference directly. No separate reward model to train and keep honest, which
+          removes a whole class of failure.</p>
+      </li>
+      <li class="trn">
+        <p class="trn__k mono">RLHF</p>
+        <p class="trn__n">RL from human feedback</p>
+        <p class="trn__d">People rank the outputs, a reward model learns the ranking, and the
+          policy is trained against it. Expensive, because the people are the bottleneck.</p>
+      </li>
+      <li class="trn">
+        <p class="trn__k mono">RLAIF</p>
+        <p class="trn__n">RL from AI feedback</p>
+        <p class="trn__d">The same loop with a model doing the judging against a written
+          rubric. Far cheaper, and it scales — as long as you keep checking the judge against
+          people, or you have only taught it to satisfy another model.</p>
+      </li>
+      <li class="trn">
+        <p class="trn__k mono">RLVR</p>
+        <p class="trn__n">RL with verifiable rewards</p>
+        <p class="trn__d">The best case: tasks where the answer can actually be checked, so
+          the reward is a fact rather than an opinion. Did it capture the right date? Did the
+          amount match? No judge to fool.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <!-- ───────────────────────── SCALE ───────────────────────── -->
 <section class="section" id="scale">
   <div class="section__head reveal">
-    <p class="kicker mono">03 — Scale</p>
+    <p class="kicker mono">04 — Scale</p>
     <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
     <p class="section__dek">
-      On 1 January 2025, the month I joined, Knowl placed 471,621 calls. It now runs
-      around ten million a day. Nothing on this page is interesting on its own — it is
+      When I joined in January 2025, Knowl was placing under 500,000 calls a day. It now
+      runs around ten million. Nothing on this page is interesting on its own — it is
       interesting because all of it has to keep working as that number moves.
     </p>
   </div>
@@ -332,7 +412,7 @@
     <div class="scale__hero reveal">
       <p class="hero-fig" data-count="10" data-suffix="M">0M</p>
       <p class="hero-fig__l">calls a day, today &nbsp;·&nbsp; approx.</p>
-      <p class="hero-fig__n">up from 471,621 on 1 January 2025, the month I joined — a
+      <p class="hero-fig__n">up from under 500,000 a day when I joined in January 2025 — a
         20&times; move in the number every system here has to survive.</p>
     </div>
 
@@ -351,7 +431,7 @@
           <tr><th scope="col">When</th><th scope="col">Calls per day</th></tr>
         </thead>
         <tbody>
-          <tr data-value="471621" data-label="471,621"><th scope="row">1 January 2025 — the day I joined</th><td>471,621</td></tr>
+          <tr data-value="471621" data-label="&lt; 0.5M"><th scope="row">January 2025 — when I joined</th><td>under 500,000</td></tr>
           <tr data-value="10000000" data-label="10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
         </tbody>
       </table>
@@ -371,7 +451,7 @@
 <!-- ───────────────────────── WORK ───────────────────────── -->
 <section class="section" id="work">
   <div class="section__head reveal">
-    <p class="kicker mono">04 — Experience</p>
+    <p class="kicker mono">05 — Experience</p>
     <h2 class="section__title" data-lines>Where I've&nbsp;built</h2>
   </div>
 
@@ -384,9 +464,9 @@
       <div class="tl__body">
         <h3 class="tl__role">Machine Learning Engineer <span class="tl__at">Knowl</span></h3>
         <ul class="tl__points">
-          <li><strong>Scaled with the platform.</strong> The day I joined, Knowl placed
-            471,621 calls; it now runs around ten million a day. Most of my work is the
-            architecture and infrastructure that let that number keep moving.</li>
+          <li><strong>Scaled with the platform.</strong> Joined when Knowl was placing under
+            half a million calls a day; it now runs around ten million. Most of my work is
+            the architecture and infrastructure that let that number keep moving.</li>
           <li><strong>Turn-taking.</strong> Voice-activity infrastructure, end-of-utterance
             detection and pause models — deciding the moment a caller has actually finished,
             and getting out of the way when they interrupt.</li>
@@ -496,7 +576,7 @@
 <!-- ───────────────────────── PROJECTS ───────────────────────── -->
 <section class="section" id="projects">
   <div class="section__head reveal">
-    <p class="kicker mono">05 — Selected projects</p>
+    <p class="kicker mono">06 — Selected projects</p>
     <h2 class="section__title" data-lines>Things I made to find&nbsp;out</h2>
   </div>
 
@@ -537,7 +617,7 @@
 <!-- ───────────────────────── TOOLKIT ───────────────────────── -->
 <section class="section" id="toolkit">
   <div class="section__head reveal">
-    <p class="kicker mono">06 — Toolkit</p>
+    <p class="kicker mono">07 — Toolkit</p>
     <h2 class="section__title" data-lines>What I reach&nbsp;for</h2>
   </div>
 
@@ -576,7 +656,7 @@
 <!-- ───────────────────────── SIGNALS ───────────────────────── -->
 <section class="section section--tight" id="signals">
   <div class="section__head reveal">
-    <p class="kicker mono">07 — Signals</p>
+    <p class="kicker mono">08 — Signals</p>
     <h2 class="section__title" data-lines>Receipts</h2>
   </div>
 
@@ -604,7 +684,7 @@
 <!-- ───────────────────────── CONTACT ───────────────────────── -->
 <section class="section contact" id="contact">
   <div class="contact__inner reveal">
-    <p class="kicker mono">08 — Contact</p>
+    <p class="kicker mono">09 — Contact</p>
     <h2 class="contact__title" data-lines>If you are building something that has to answer&nbsp;<em>now</em>, I'd like to hear about&nbsp;it.</h2>
 
     <div class="contact__links">
