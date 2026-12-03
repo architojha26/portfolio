@@ -197,12 +197,19 @@
   /* ── scroll → progress ──────────────────────────────────── */
   var p = 0, smear = 0, lastY = window.scrollY, moved = false;
 
-  function progress() {
-    if (!track || !pin) return 0;
-    var r = track.getBoundingClientRect();
-    var span = track.offsetHeight - pin.offsetHeight;
-    if (span <= 0) return 0;
-    return clamp(-r.top / span, 0, 1);
+  var clock0 = null, scrollDriven = false;
+  function progress(now) {
+    if (track && pin) {
+      var span = track.offsetHeight - pin.offsetHeight;
+      if (span > 0) {
+        clock0 = null; scrollDriven = true;
+        return clamp(-track.getBoundingClientRect().top / span, 0, 1);
+      }
+    }
+    /* no scroll range to scrub against (one-screen mode) — run it on a clock */
+    scrollDriven = false;
+    if (clock0 === null) clock0 = now;
+    return ((now - clock0) % 11000) / 11000;
   }
 
   function phaseAt(v) {
@@ -217,7 +224,9 @@
   var cue = document.getElementById('scrubCue');
 
   function applyStage(v) {
-    /* the copy recedes, the instrument comes forward */
+    /* Only the scroll earns the right to push the copy back. On a clock
+       (one-screen mode) this would strobe the hero every eleven seconds. */
+    if (!scrollDriven) return;
     var fade = clamp((v - 0.04) / 0.26, 0, 1);
     root.style.setProperty('--heroOpacity', (1 - fade * 0.78).toFixed(3));
     root.style.setProperty('--heroY', (-fade * 46).toFixed(1) + 'px');
@@ -242,7 +251,7 @@
 
   function frame(now) {
     if (!running) return;
-    p = progress();
+    p = progress(now);
     smear *= 0.9;
 
     var ph = phaseAt(p);

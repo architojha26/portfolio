@@ -2022,3 +2022,125 @@ svg.desk{ preserveAspectRatio:none; }
 }
 .copy:hover{ color:var(--accent); border-color:var(--accent); }
 .copy.is-done{ color:var(--accent); border-color:var(--accent); background:var(--accent-sft); }
+
+/* ═══════════════════════════════════════════════════════════
+   ONE SCREEN — the desk is the whole page
+   No endless scroll. The desk fills the frame, the sections wait
+   off-stage, and going into one brings it over the top. Panels
+   scroll inside themselves; the page never does.
+   ═══════════════════════════════════════════════════════════ */
+.spatial, .spatial body{ height:100%; overflow:hidden; }
+.spatial .hero{ min-height:0; padding-block:0; }
+.spatial svg.desk{
+  position:fixed; inset:0; width:100vw; height:100vh; max-height:none;
+  z-index:1; background:var(--ink);
+}
+.spatial .hero__inner{
+  position:fixed; z-index:4; left:var(--pad); top:clamp(84px,13vh,132px);
+  max-width:min(46ch, 52vw);
+  transition:opacity .5s var(--ease), transform .5s var(--ease);
+}
+.spatial .scrawl--desk{ z-index:4; }
+.spatial .deskNote{ z-index:5; bottom:clamp(16px,4vh,44px); }
+
+/* every section waits off-stage */
+.spatial main > .section{
+  position:fixed; z-index:6; inset:0;
+  margin:0; max-width:none;
+  padding:clamp(84px,12vh,130px) max(var(--pad), calc(50vw - 560px)) clamp(40px,8vh,90px);
+  overflow-y:auto; overscroll-behavior:contain;
+  background:var(--ink);
+  background-image:none;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transform:translateY(22px) scale(.985);
+  transition:opacity .42s var(--ease), transform .42s var(--ease), visibility .42s;
+}
+.spatial main > .section.is-open{
+  opacity:1; visibility:visible; pointer-events:auto; transform:none;
+}
+/* a field section keeps its colour as the panel's own ground */
+.spatial #scale.is-open  { background:var(--i-yellow); }
+.spatial #how.is-open    { background:var(--i-pink); }
+.spatial #contact.is-open{ background:var(--i-blue); }
+.spatial .section--field::before{ content:none; }
+
+/* the hero copy steps back while you are inside something */
+.spatial.in-room .hero__inner,
+.spatial.in-room .scrawl--desk,
+.spatial.in-room .deskNote{ opacity:0; pointer-events:none; transform:translateY(-10px); }
+
+/* the way out */
+.roomback{
+  position:fixed; z-index:9; left:var(--pad); top:clamp(78px,11vh,112px);
+  display:inline-flex; align-items:center; gap:9px;
+  padding:9px 15px; border-radius:2px;
+  border:1px solid var(--line-2); background:var(--surface);
+  color:var(--text); font-size:.68rem; letter-spacing:.08em;
+  box-shadow:3px 4px 0 -1px var(--line);
+  transition:transform .22s var(--ease), background .22s;
+  animation:backIn .35s var(--ease);
+}
+@keyframes backIn{ from{ opacity:0; transform:translateX(-10px) } to{ opacity:1; transform:none } }
+.roomback:hover{ transform:translateX(-3px); background:var(--accent-sft); }
+#scale.is-open ~ .roomback, .in-room .roomback{ }
+
+/* the scrub turn has no page to scrub against in here — it runs on a clock */
+.spatial #how .scrub{ height:auto; }
+.spatial #how .scrub__pin{ position:static; height:auto; min-height:0; padding-top:0; }
+
+/* the film still takes the whole frame */
+.spatial.story-on main > .section{ opacity:0 !important; visibility:hidden !important; }
+.spatial.story-on .roomback{ display:none; }
+
+@media (max-width: 860px){
+  .spatial .hero__inner{ max-width:none; right:var(--pad); top:clamp(72px,11vh,100px); }
+  .spatial svg.desk{ height:100vh; }
+}
+@media (prefers-reduced-motion: reduce){
+  .spatial main > .section{ transition:none; }
+}
+
+/* ── one-screen fixes ─────────────────────────────────────── */
+/* `display:inline-flex` beats the UA's [hidden]{display:none} */
+.roomback[hidden]{ display:none !important; }
+
+/* the footer belongs to the contact room, not to the sky */
+.spatial .foot{ display:none; }
+.spatial #contact.is-open::after{
+  content:"© Archit Ojha — built from scratch, no template.";
+  display:block; margin-top:clamp(30px,5vh,56px);
+  font-family:var(--ff-mono); font-size:.6rem; letter-spacing:.1em;
+  color:var(--dim);
+}
+
+/* the hero copy sits on its own paper so the desk reads behind it */
+.spatial .hero__inner{
+  background:color-mix(in srgb, var(--ink) 88%, transparent);
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  padding:clamp(16px,2.4vw,26px) clamp(18px,2.6vw,30px);
+  border:1px solid var(--line);
+  box-shadow:4px 5px 0 -1px var(--line);
+  transform:rotate(-.4deg);
+}
+.spatial .hero__name{ font-size:clamp(1.9rem,4.2vw,3.2rem); }
+.spatial .hero__lede{ font-size:clamp(.98rem,1.5vw,1.2rem); max-width:34ch; }
+.spatial .hero__sub{ display:none; }
+.spatial.in-room .hero__inner{ transform:rotate(-.4deg) translateY(-10px); }
+
+/* the desk sits lower so the copy has the top-left to itself */
+.spatial svg.desk{ object-position:center bottom; }
+
+/* ── the hero card has to be readable over a drawing ──────── */
+.spatial .hero__inner{
+  background:var(--surface);
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  max-width:min(40ch, 44vw);
+  top:clamp(80px,12vh,120px);
+}
+.spatial .hero__name{ font-size:clamp(1.7rem,3.4vw,2.6rem); margin-bottom:12px; }
+.spatial .hero__lede{ font-size:clamp(.94rem,1.3vw,1.08rem); max-width:30ch; margin-bottom:16px; }
+.spatial .hero__cta{ gap:9px; }
+.spatial .hero__cta .btn{ font-size:.68rem; padding:9px 15px; }
+@media (max-width: 860px){
+  .spatial .hero__inner{ max-width:none; right:var(--pad); }
+}
