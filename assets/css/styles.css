@@ -831,3 +831,30 @@ i.w{ font-style:inherit; }
   .demo__t{ width:100%; order:3; margin-right:0; }
   .demo__read{ font-size:.58rem; letter-spacing:.06em; }
 }
+
+/* ── sound toggle ─────────────────────────────────────────── */
+.icon-btn--sound .i-wave{ display:none; }
+.icon-btn--sound.is-on{ color:var(--accent); border-color:var(--accent); background:var(--accent-sft); }
+.icon-btn--sound.is-on .i-wave{ display:block; }
+.icon-btn--sound.is-on .i-mute{ display:none; }
+
+/* ── the hero stages read as buttons, and a pick sticks ───── */
+.stage{ cursor:pointer; }
+.stage__label{ display:flex; align-items:center; gap:5px; }
+.stage__label::after{
+  content:"↓"; opacity:0; transform:translateY(-2px);
+  transition:opacity .22s var(--ease), transform .22s var(--ease);
+}
+.stage:hover .stage__label::after,
+.stage.is-picked .stage__label::after{ opacity:.8; transform:none; }
+.stage:hover .stage__bar{ border-color:var(--line-2); transform:translateY(-2px); }
+.stage__bar{ transition:background .22s var(--ease), border-color .22s var(--ease),
+             height .22s var(--ease), transform .22s var(--ease), box-shadow .22s var(--ease); }
+/* the pick is a ring, so it survives the live animation painting over it */
+.stage.is-picked .stage__bar{
+  box-shadow:0 0 0 2px var(--accent), 0 0 0 5px var(--accent-sft);
+}
+.stage.is-picked .stage__label{ color:var(--accent); }
+
+/* per-character boxes used by the scramble, so nothing reflows */
+.sc{ white-space:pre; }

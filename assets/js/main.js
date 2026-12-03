@@ -138,29 +138,56 @@
   }
 
   /* ── scramble-in text (it decodes, like a transcript) ───── */
-  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&/\\<>*+-';
+  /* Every character gets its own box, locked to the width of the letter
+     that will land there. Substituted glyphs are wider than letters, and
+     without this the line reflows — and a headline that jumps to a second
+     line and back while it resolves looks broken, because it is. */
+  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>*+';
+
   function scramble(el) {
     if (reduce || el.dataset.scrambled) return;
     el.dataset.scrambled = '1';
 
     var text = el.textContent;
-    var frames = 0, dur = 46;
-    function tick() {
-      var out = '', done = true;
-      for (var i = 0; i < text.length; i++) {
-        var ch = text[i];
-        if (/\s| /.test(ch)) { out += ch; continue; }
-        var reveal = i * 1.6;
-        if (frames > reveal + 7) out += ch;
-        else if (frames > reveal) { out += GLYPHS[(Math.random() * GLYPHS.length) | 0]; done = false; }
-        else { out += GLYPHS[(Math.random() * GLYPHS.length) | 0]; done = false; }
+    var chars = Array.prototype.slice.call(text);
+
+    /* lay the final text out in per-character boxes and measure it */
+    el.textContent = '';
+    var cells = chars.map(function (ch) {
+      var span = document.createElement('span');
+      span.className = 'sc';
+      if (/\s|\u00a0/.test(ch)) {
+        span.textContent = ch;
+        span.dataset.fixed = '1';
+      } else {
+        span.textContent = ch;
       }
-      el.textContent = out;
+      el.appendChild(span);
+      return { el: span, ch: ch, fixed: /\s|\u00a0/.test(ch) };
+    });
+
+    cells.forEach(function (c) {
+      if (c.fixed) return;
+      var w = c.el.getBoundingClientRect().width;
+      c.el.style.width = w.toFixed(2) + 'px';
+      c.el.style.display = 'inline-block';
+      c.el.style.textAlign = 'center';
+    });
+
+    var frames = 0;
+    (function tick() {
+      var done = true;
+      cells.forEach(function (c, i) {
+        if (c.fixed) return;
+        var at = i * 1.7;
+        if (frames > at + 6) { c.el.textContent = c.ch; return; }
+        c.el.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        done = false;
+      });
       frames++;
-      if (!done) window.setTimeout(tick, dur);
-      else el.textContent = text;
-    }
-    tick();
+      if (done) cells.forEach(function (c) { c.el.textContent = c.ch; });
+      else window.setTimeout(tick, 44);
+    })();
   }
 
   /* ── reveal on enter ────────────────────────────────────── */
@@ -242,6 +269,7 @@
        clicking a stage takes you to the prose for it */
     tabs.forEach(function (tab, i) {
       tab.addEventListener('click', function () {
+        tabs.forEach(function (t2, n) { t2.classList.toggle('is-picked', n === i); });
         select(i, false);
         var stack = document.getElementById('stack');
         if (stack) stack.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

@@ -44,6 +44,10 @@
     <a href="#contact">Contact</a>
   </nav>
   <div class="nav__actions">
+    <button id="soundToggle" class="icon-btn icon-btn--sound" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound">
+      <svg class="i-mute" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="m16 10 5 4m0-4-5 4"/></svg>
+      <svg class="i-wave" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.4 6.5a8 8 0 0 1 0 11"/></svg>
+    </button>
     <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch colour theme" title="Switch theme">
       <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
@@ -89,7 +93,7 @@
   <figure class="turn reveal" data-delay="5" aria-labelledby="turnCap">
     <figcaption class="turn__cap" id="turnCap">
       <span class="mono">one conversational turn &nbsp;·&nbsp; running live</span>
-      <span class="turn__hint mono">click a stage &rarr;</span>
+      <span class="turn__hint mono">every stage below is clickable &darr;</span>
     </figcaption>
 
     <div class="turn__canvasWrap">
@@ -317,9 +321,9 @@
     <p class="kicker mono">03 — Scale</p>
     <h2 class="section__title" data-lines>From half a million to&nbsp;ten</h2>
     <p class="section__dek">
-      I joined Knowl in January 2025, when the platform was placing under half a million
-      calls a day. It now runs around ten million. Nothing on this page is interesting
-      on its own — it is interesting because all of it has to hold at that number.
+      On 1 January 2025, the month I joined, Knowl placed 471,621 calls. It now runs
+      around ten million a day. Nothing on this page is interesting on its own — it is
+      interesting because all of it has to keep working as that number moves.
     </p>
   </div>
 
@@ -328,8 +332,8 @@
     <div class="scale__hero reveal">
       <p class="hero-fig" data-count="10" data-suffix="M" data-prefix="~">~0M</p>
       <p class="hero-fig__l">calls a day, today</p>
-      <p class="hero-fig__n">up from under 0.5M a day when I joined — a 20&times; move in the
-        number every system here has to survive.</p>
+      <p class="hero-fig__n">up from 471,621 on 1 January 2025, the month I joined — a
+        20&times; move in the number every system here has to survive.</p>
     </div>
 
     <!-- before / after comparison -->
@@ -347,7 +351,7 @@
           <tr><th scope="col">When</th><th scope="col">Calls per day</th></tr>
         </thead>
         <tbody>
-          <tr data-value="500000"  data-label="&lt; 0.5M"><th scope="row">January 2025 — joined</th><td>under 500,000</td></tr>
+          <tr data-value="471621" data-label="471,621"><th scope="row">1 January 2025 — the day I joined</th><td>471,621</td></tr>
           <tr data-value="10000000" data-label="~10M" data-emphasis><th scope="row">Today</th><td>about 10,000,000</td></tr>
         </tbody>
       </table>
@@ -380,8 +384,8 @@
       <div class="tl__body">
         <h3 class="tl__role">Machine Learning Engineer <span class="tl__at">Knowl</span></h3>
         <ul class="tl__points">
-          <li><strong>Scaled with the platform.</strong> Joined at under half a million calls
-            a day; the system now runs around ten million. Most of my work is the
+          <li><strong>Scaled with the platform.</strong> The day I joined, Knowl placed
+            471,621 calls; it now runs around ten million a day. Most of my work is the
             architecture and infrastructure that let that number keep moving.</li>
           <li><strong>Turn-taking.</strong> Voice-activity infrastructure, end-of-utterance
             detection and pause models — deciding the moment a caller has actually finished,
@@ -638,6 +642,7 @@
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/turn.js" defer></script>
 <script src="assets/js/chart.js" defer></script>
+<script src="assets/js/voice.js" defer></script>
 <script src="assets/js/demos.js" defer></script>
 </body>
 </html>

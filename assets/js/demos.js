@@ -2,12 +2,16 @@
    demos.js — the three turn-taking problems, running.
 
    VAD    : the stream arrives as frames; each gets one bit.
-   EOU    : the same audio judged by a fixed timeout and by a
-            model, side by side, so the failure is visible.
+   EOU    : the same caller audio judged twice — a fixed silence
+            timeout against a model — so the failure is audible
+            as well as visible.
    BARGE  : the agent is talking; the caller isn't finished.
 
-   Each demo owns a canvas, plays when it scrolls into view,
-   loops, and stops when it leaves or the tab hides.
+   When the clips in assets/audio have decoded, the waveforms are
+   drawn from their actual peaks and the demo plays them on the
+   same clock, so the picture and the sound are the same thing.
+   Before that (and if audio is unavailable) each demo falls back
+   to a drawn approximation with identical timing.
    ═══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -20,17 +24,19 @@
   function readColours() {
     var cs = getComputedStyle(root);
     function v(n, f) { return (cs.getPropertyValue(n) || '').trim() || f; }
-    C.accent  = v('--accent',  '#FF6B2C');
-    C.text    = v('--text',    '#F4F4F5');
-    C.muted   = v('--muted',   '#A1A1AA');
-    C.dim     = v('--dim',     '#71717A');
-    C.line    = v('--line-2',  'rgba(255,255,255,.16)');
-    C.surface = v('--surface-2', '#161619');
+    C.accent = v('--accent', '#FF6B2C');
+    C.text   = v('--text',   '#F4F4F5');
+    C.muted  = v('--muted',  '#A1A1AA');
+    C.dim    = v('--dim',    '#71717A');
+    C.line   = v('--line-2', 'rgba(255,255,255,.16)');
   }
   readColours();
   new MutationObserver(readColours).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
-  /* ── small drawing helpers ──────────────────────────────── */
+  /* ── helpers ────────────────────────────────────────────── */
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var ease  = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
+
   function rr(c, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
     c.beginPath();
@@ -48,251 +54,336 @@
     c.textBaseline = 'middle';
     c.fillText(text, x, y);
   }
-  var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
-  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  function tick(c, x, y0, y1, colour, alpha) {
+    c.globalAlpha = alpha === undefined ? 1 : alpha;
+    c.fillStyle = colour;
+    c.fillRect(x - 1, y0, 2, y1 - y0);
+    c.globalAlpha = 1;
+  }
 
-  /* speech-shaped amplitude for a burst */
-  function burst(x, t, seed) {
-    var syl = Math.pow(Math.max(0, Math.sin(x * 46 + seed)), 2) * .6
-            + Math.pow(Math.max(0, Math.sin(x * 23 - seed * .7)), 2) * .4;
-    var grain = (Math.sin(x * 211 + seed * 13) * .5 + .5) * .3;
-    return clamp(syl * .8 + grain * .4, .06, 1);
+  var V = function () { return window.AOVoice; };
+
+  /* a drawn stand-in, used until the real peaks are decoded */
+  function fakePeak(f, seed) {
+    var syl = Math.pow(Math.max(0, Math.sin(f * 44 + seed)), 2) * .6
+            + Math.pow(Math.max(0, Math.sin(f * 21 - seed * .7)), 2) * .4;
+    var grain = (Math.sin(f * 197 + seed * 13) * .5 + .5) * .28;
+    return clamp(syl * .82 + grain * .38, .05, 1);
+  }
+  /* amplitude of a clip at fraction f (0..1) through its speech */
+  function peakAt(name, f, seed) {
+    var v = V();
+    if (v && v.has(name)) {
+      var p = v.peaks(name);
+      return p[clamp(Math.floor(f * p.length), 0, p.length - 1)];
+    }
+    return fakePeak(f, seed);
+  }
+  function durOf(name, fallback) {
+    var v = V();
+    return (v && v.has(name)) ? v.dur(name) : fallback;
   }
 
   /* ═══════════════════════════════════════════════════════
-     DEMO 1 — VAD: the stream becomes frames
+     DEMO 1 — VAD
      ═══════════════════════════════════════════════════════ */
-  var VAD_SPEECH = [[.06, .30], [.37, .55], [.63, .95]];
   var VAD_FRAMES = 58;
-  function inSpeech(x) {
+  var VAD_SPEECH = [[.07, .33], [.41, .60], [.68, .96]];
+  function vadSpeech(x) {
     for (var i = 0; i < VAD_SPEECH.length; i++)
       if (x >= VAD_SPEECH[i][0] && x <= VAD_SPEECH[i][1]) return true;
     return false;
   }
 
-  function drawVad(c, W, H, p, now, read) {
-    var topY = H * .30, botY = H * .80;
-    var fw = W / VAD_FRAMES;
+  var vad = {
+    dur: function () { return 5.2; },
+    schedule: function () { return []; },
+    draw: function (c, W, H, t, dur, read) {
+      var p = clamp(t / dur, 0, 1);
+      var topY = H * .30, botY = H * .80, fw = W / VAD_FRAMES;
 
-    label(c, 'INCOMING STREAM', 0, H * .07, C.dim);
-    label(c, 'FRAMES OUT', 0, H * .60, C.dim);
+      label(c, 'INCOMING STREAM', 0, H * .07, C.dim);
+      label(c, 'FRAMES OUT', 0, H * .60, C.dim);
 
-    /* the stream, still unprocessed ahead of the head */
-    for (var i = 0; i < VAD_FRAMES; i++) {
-      var x  = (i + .5) / VAD_FRAMES;
-      var sp = inSpeech(x);
-      var a  = sp ? burst(x, now, i) : .05;
-      var age = p - x;
+      for (var i = 0; i < VAD_FRAMES; i++) {
+        var x = (i + .5) / VAD_FRAMES;
+        var sp = vadSpeech(x);
+        var a = sp ? peakAt('caller-a', x, i) : .05;
+        var age = p - x;
+        var h, y, col, alpha;
 
-      var h, y, col, alpha;
-      if (age < 0) {
-        /* not reached yet — sits in the stream lane */
-        h = a * H * .18; y = topY; col = C.dim; alpha = .5;
-      } else {
-        /* classified, and dropping into the frames lane */
-        var d = ease(clamp(age / .05, 0, 1));
-        y = topY + (botY - topY) * d;
-        h = sp ? (a * H * .18) * (1 - d) + (H * .13) * d : (a * H * .18) * (1 - d) + (H * .028) * d;
-        col = sp ? C.accent : C.dim;
-        alpha = sp ? 1 : .55;
-        /* a little lift as it detaches */
-        y -= Math.sin(d * Math.PI) * H * .06;
+        if (age < 0) {
+          h = a * H * .18; y = topY; col = C.dim; alpha = .5;
+        } else {
+          var d = ease(clamp(age / .05, 0, 1));
+          y = topY + (botY - topY) * d - Math.sin(d * Math.PI) * H * .06;
+          h = sp ? (a * H * .18) * (1 - d) + (H * .13) * d
+                 : (a * H * .18) * (1 - d) + (H * .028) * d;
+          col = sp ? C.accent : C.dim;
+          alpha = sp ? 1 : .55;
+        }
+
+        c.globalAlpha = alpha;
+        c.fillStyle = col;
+        rr(c, i * fw + 1, y - h / 2, Math.max(1.5, fw - 2.5), h, 2);
       }
+      c.globalAlpha = 1;
 
-      c.globalAlpha = alpha;
-      c.fillStyle = col;
-      rr(c, i * fw + 1, y - h / 2, Math.max(1.5, fw - 2.5), h, 2);
+      tick(c, p * W, topY - H * .22, topY + H * .22, C.text, .85);
+      c.fillStyle = C.line;
+      c.fillRect(0, botY + H * .10, W, 1);
+
+      var fi = Math.min(VAD_FRAMES - 1, Math.floor(p * VAD_FRAMES));
+      read('frame ' + String(fi).padStart(3, '0') + ' · ' +
+           (vadSpeech((fi + .5) / VAD_FRAMES) ? 'speech' : 'silence') +
+           '   ·   one bit, ' + VAD_FRAMES + ' times a pass');
     }
-    c.globalAlpha = 1;
-
-    /* read head */
-    var hx = p * W;
-    c.fillStyle = C.text;
-    c.globalAlpha = .85;
-    c.fillRect(hx - 1, topY - H * .22, 2, H * .44);
-    c.globalAlpha = 1;
-
-    /* baseline for the frames lane */
-    c.fillStyle = C.line;
-    c.fillRect(0, botY + H * .10, W, 1);
-
-    var fi = Math.min(VAD_FRAMES - 1, Math.floor(p * VAD_FRAMES));
-    var sp2 = inSpeech((fi + .5) / VAD_FRAMES);
-    read('frame ' + String(fi).padStart(3, '0') + ' · ' + (sp2 ? 'speech' : 'silence') +
-         '   ·   one bit, ' + VAD_FRAMES + ' times a pass');
-  }
+  };
 
   /* ═══════════════════════════════════════════════════════
-     DEMO 2 — EOU: a pause is not an ending
+     DEMO 2 — BARGE-IN
      ═══════════════════════════════════════════════════════ */
-  var EOU_SPEECH = [[.04, .24], [.32, .46], [.54, .86]];
-  var EOU_TIMEOUT_FIRES = .305;   /* fixed timeout trips inside the first think-gap */
-  var EOU_TRUE_END      = .90;    /* the model waits for the real ending */
+  var barge = {
+    plan: function () {
+      var agent = durOf('agent-long', 4.54);
+      var cut   = Math.min(2.30, agent * 0.52);
+      return {
+        agent: agent, cut: cut,
+        stop: cut + 0.06,                       /* one frame later */
+        caller: durOf('caller-interrupt', 1.56),
+        total: cut + durOf('caller-interrupt', 1.56) + 1.1
+      };
+    },
+    dur: function () { return barge.plan().total; },
+    schedule: function () {
+      var p = barge.plan();
+      return [
+        { clip: 'agent-long', at: 0, stopAt: p.stop },
+        { clip: 'caller-interrupt', at: p.cut }
+      ];
+    },
+    draw: function (c, W, H, t, dur, read) {
+      var p = barge.plan();
+      var y1 = H * .30, y2 = H * .74, N = 96, fw = W / N;
+      var now = clamp(t, 0, dur);
 
-  function eouSpeech(x) {
-    for (var i = 0; i < EOU_SPEECH.length; i++)
-      if (x >= EOU_SPEECH[i][0] && x <= EOU_SPEECH[i][1]) return true;
-    return false;
-  }
-  /* hand-authored confidence: small bumps at mid-sentence gaps, a real rise at the end */
-  function eouConf(x) {
-    var a = Math.exp(-Math.pow((x - .275) / .035, 2)) * .32;
-    var b = Math.exp(-Math.pow((x - .50)  / .030, 2)) * .26;
-    var c2 = x > .86 ? ease(clamp((x - .86) / .055, 0, 1)) * .97 : 0;
-    return clamp(a + b + c2, 0, 1);
-  }
+      label(c, 'AGENT', 0, H * .07, C.dim);
+      label(c, 'CALLER', 0, H * .52, C.dim);
 
-  function drawEou(c, W, H, p, now, read) {
-    var laneH = H / 3;
-    var y1 = laneH * .55, y2 = laneH * 1.55, y3 = laneH * 2.62;
-    var N = 118, fw = W / N;
+      for (var i = 0; i < N; i++) {
+        var ts = (i + .5) / N * dur;
+        if (ts > now) break;
 
-    /* lane 1 — the caller */
-    label(c, 'CALLER', 0, laneH * .12, C.dim);
-    for (var i = 0; i < N; i++) {
-      var x = (i + .5) / N;
-      if (x > p) break;
-      var sp = eouSpeech(x);
-      var h = sp ? burst(x, now, i) * laneH * .52 : laneH * .035;
-      c.fillStyle = sp ? C.text : C.dim;
-      c.globalAlpha = sp ? .9 : .4;
-      rr(c, i * fw + 1, y1 - h / 2, Math.max(1.5, fw - 2.5), h, 2);
+        /* agent — speaking from zero, dead after the stop */
+        if (ts < p.stop) {
+          var ha = peakAt('agent-long', ts / p.agent, 3) * H * .22;
+          c.fillStyle = C.accent; c.globalAlpha = .95;
+          rr(c, i * fw + 1, y1 - ha / 2, Math.max(1.5, fw - 2.5), ha, 2);
+        } else {
+          c.fillStyle = C.dim; c.globalAlpha = .3;
+          rr(c, i * fw + 1, y1 - 1, Math.max(1.5, fw - 2.5), 2, 1);
+        }
+
+        /* caller — starts at the interrupt */
+        if (ts >= p.cut && ts <= p.cut + p.caller) {
+          var hb = peakAt('caller-interrupt', (ts - p.cut) / p.caller, 9) * H * .22;
+          c.fillStyle = C.text; c.globalAlpha = .9;
+          rr(c, i * fw + 1, y2 - hb / 2, Math.max(1.5, fw - 2.5), hb, 2);
+        }
+      }
+      c.globalAlpha = 1;
+
+      if (now >= p.cut) {
+        var bx = (p.cut / dur) * W;
+        tick(c, bx, H * .14, H * .90, C.text, .5);
+        label(c, 'CALLER STARTS', bx + 7, H * .60, C.text);
+      }
+      if (now >= p.stop) {
+        var sx = (p.stop / dur) * W;
+        tick(c, sx, H * .14, H * .48, C.accent);
+        label(c, 'AGENT STOPS', sx + 7, H * .19, C.accent);
+      }
+
+      if (now < p.cut)       read('agent speaking');
+      else if (now < p.stop) read('caller speaks over it');
+      else                   read('agent stopped · queued audio dropped');
     }
-    c.globalAlpha = 1;
+  };
 
-    /* lane 2 — fixed silence timeout */
-    label(c, 'FIXED 500 MS SILENCE TIMEOUT', 0, laneH * 1.12, C.dim);
-    c.fillStyle = C.line;
-    c.fillRect(0, y2, Math.min(p, 1) * W, 1);
-    if (p >= EOU_TIMEOUT_FIRES) {
-      var fx = EOU_TIMEOUT_FIRES * W;
-      c.fillStyle = C.accent;
-      c.fillRect(fx - 1, y2 - laneH * .30, 2, laneH * .60);
-      label(c, '✕ CUTS IN — CALLER WASN’T FINISHED', fx + 8, y2, C.accent);
-    } else {
-      /* the timer filling through the current gap */
-      var gapStart = null;
-      for (var g = 0; g < EOU_SPEECH.length; g++) if (p > EOU_SPEECH[g][1]) gapStart = EOU_SPEECH[g][1];
-      if (gapStart !== null && !eouSpeech(p)) {
-        var w = clamp((p - gapStart) / (EOU_TIMEOUT_FIRES - EOU_SPEECH[0][1]), 0, 1);
+  /* ═══════════════════════════════════════════════════════
+     DEMO 3 — END OF UTTERANCE
+     ═══════════════════════════════════════════════════════ */
+  var GAP1 = 0.75, GAP2 = 0.95, GAP3 = 0.60, TIMEOUT = 0.50;
+
+  var eou = {
+    plan: function () {
+      var a = durOf('caller-a', 1.03),
+          b = durOf('caller-b', 1.29),
+          cc = durOf('caller-c', 1.67),
+          rep = durOf('agent-reply', 2.63);
+      var tA = 0,
+          tB = a + GAP1,
+          tC = tB + b + GAP2,
+          tR = tC + cc + GAP3;
+      return {
+        segs: [
+          { clip: 'caller-a', t: tA, d: a },
+          { clip: 'caller-b', t: tB, d: b },
+          { clip: 'caller-c', t: tC, d: cc }
+        ],
+        reply: { clip: 'agent-reply', t: tR, d: rep },
+        fire: a + TIMEOUT,          /* the fixed timeout trips inside gap one */
+        eouAt: tR,
+        total: tR + rep + 1.0
+      };
+    },
+    dur: function () { return eou.plan().total; },
+    schedule: function (wrong) {
+      var p = eou.plan();
+      var out = p.segs.map(function (s) { return { clip: s.clip, at: s.t }; });
+      if (wrong) {
+        /* what the fixed timeout actually does: talk over the caller */
+        out.push({ clip: 'agent-reply', at: p.fire });
+      } else {
+        out.push({ clip: p.reply.clip, at: p.reply.t });
+      }
+      return out;
+    },
+    /* confidence that the caller has finished: little bumps at the gaps
+       inside the sentence, a real rise only at the end */
+    conf: function (t, p) {
+      var g1 = p.segs[0].t + p.segs[0].d, g2 = p.segs[1].t + p.segs[1].d,
+          g3 = p.segs[2].t + p.segs[2].d;
+      var bump = function (centre, w, h) {
+        var d = (t - centre) / w; return Math.exp(-d * d) * h;
+      };
+      var end = t > g3 ? ease(clamp((t - g3) / (GAP3 * 0.8), 0, 1)) * .97 : 0;
+      return clamp(bump(g1 + GAP1 * .55, GAP1 * .40, .30) +
+                   bump(g2 + GAP2 * .55, GAP2 * .40, .26) + end, 0, 1);
+    },
+    draw: function (c, W, H, t, dur, read, wrong) {
+      var p = eou.plan();
+      var laneH = H / 3;
+      var y1 = laneH * .58, y2 = laneH * 1.58, y3 = laneH * 2.30;
+      var N = 150, fw = W / N;
+      var now = clamp(t, 0, dur);
+      var X = function (sec) { return (sec / dur) * W; };
+
+      /* ── lane 1 — the caller, and the agent's reply at the end ── */
+      label(c, 'CALLER  ·  THREE FRAGMENTS, TWO PAUSES', 0, laneH * .14, C.dim);
+      for (var i = 0; i < N; i++) {
+        var ts = (i + .5) / N * dur;
+        if (ts > now) break;
+
+        var amp = 0, col = null;
+        for (var s = 0; s < p.segs.length; s++) {
+          var sg = p.segs[s];
+          if (ts >= sg.t && ts <= sg.t + sg.d) {
+            amp = peakAt(sg.clip, (ts - sg.t) / sg.d, s); col = C.text; break;
+          }
+        }
+        if (!col && !wrong && ts >= p.reply.t && ts <= p.reply.t + p.reply.d) {
+          amp = peakAt(p.reply.clip, (ts - p.reply.t) / p.reply.d, 5); col = C.accent;
+        }
+        if (!col && wrong && ts >= p.fire && ts <= p.fire + p.reply.d) {
+          amp = peakAt(p.reply.clip, (ts - p.fire) / p.reply.d, 5); col = C.accent;
+        }
+
+        if (col) {
+          var h = amp * laneH * .50;
+          c.fillStyle = col; c.globalAlpha = .92;
+          rr(c, i * fw + .6, y1 - h / 2, Math.max(1.2, fw - 1.4), h, 1.5);
+        } else {
+          c.fillStyle = C.dim; c.globalAlpha = .34;
+          rr(c, i * fw + .6, y1 - .75, Math.max(1.2, fw - 1.4), 1.5, .75);
+        }
+      }
+      c.globalAlpha = 1;
+
+      /* breath marks over the two mid-sentence gaps */
+      [[p.segs[0].t + p.segs[0].d, GAP1], [p.segs[1].t + p.segs[1].d, GAP2]].forEach(function (g) {
+        if (now < g[0]) return;
+        var x0 = X(g[0]), x1 = X(g[0] + g[1]);
+        c.fillStyle = C.dim; c.globalAlpha = .5;
+        c.fillRect(x0, y1 - laneH * .30, x1 - x0, 1);
+        c.globalAlpha = 1;
+        label(c, 'breath', x0 + 4, y1 - laneH * .38, C.dim, 8.5);
+      });
+
+      /* ── lane 2 — the fixed timeout ── */
+      label(c, 'FIXED ' + (TIMEOUT * 1000) + ' MS SILENCE TIMEOUT', 0, laneH * 1.18, C.dim);
+      c.fillStyle = C.line;
+      c.fillRect(0, y2, Math.min(X(now), W), 1);
+
+      var gapStart = p.segs[0].t + p.segs[0].d;
+      if (now > gapStart && now < p.fire) {
         c.fillStyle = C.accent; c.globalAlpha = .45;
-        rr(c, gapStart * W, y2 - 3, Math.max(2, (p - gapStart) * W), 6, 3);
+        rr(c, X(gapStart), y2 - 3, Math.max(2, X(now) - X(gapStart)), 6, 3);
         c.globalAlpha = 1;
       }
-    }
-
-    /* lane 3 — the model */
-    label(c, 'END-OF-UTTERANCE MODEL', 0, laneH * 2.18, C.dim);
-    var base = y3 + laneH * .30, span = laneH * .62;
-    c.strokeStyle = C.line; c.setLineDash([3, 4]); c.lineWidth = 1;
-    c.beginPath(); c.moveTo(0, base - span * .72); c.lineTo(W, base - span * .72); c.stroke();
-    c.setLineDash([]);
-    label(c, 'THRESHOLD', W - 62, base - span * .72 - 7, C.dim, 8);
-
-    var steps = Math.max(1, Math.floor(p * 220));
-
-    /* filled area under the trace, so the shape reads before the line does */
-    c.beginPath();
-    c.moveTo(0, base);
-    for (var k = 0; k <= steps; k++) {
-      var xk = k / 220;
-      c.lineTo(xk * W, base - eouConf(xk) * span);
-    }
-    c.lineTo((steps / 220) * W, base);
-    c.closePath();
-    c.globalAlpha = .16; c.fillStyle = C.accent; c.fill(); c.globalAlpha = 1;
-
-    c.strokeStyle = C.accent; c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.beginPath();
-    for (var j = 0; j <= steps; j++) {
-      var xx = j / 220, yy = base - eouConf(xx) * span;
-      j === 0 ? c.moveTo(xx * W, yy) : c.lineTo(xx * W, yy);
-    }
-    c.stroke();
-
-    if (p >= EOU_TRUE_END) {
-      var ex = EOU_TRUE_END * W;
-      c.fillStyle = C.accent;
-      c.fillRect(ex - 1, y3 - laneH * .06, 2, laneH * .46);
-      label(c, '✓ AGENT REPLIES', ex + 8, y3 + laneH * .17, C.accent);
-    }
-
-    if (p < .24)                      read('caller speaking');
-    else if (p < EOU_TIMEOUT_FIRES)   read('gap — the caller is thinking, not finished');
-    else if (p < .46)                 read('the fixed timeout already cut in · the model held on');
-    else if (p < EOU_TRUE_END)        read('second gap, same story — still mid-sentence');
-    else                              read('genuinely finished · only now does the agent answer');
-  }
-
-  /* ═══════════════════════════════════════════════════════
-     DEMO 3 — BARGE-IN: stop, mid-word
-     ═══════════════════════════════════════════════════════ */
-  var BARGE_IN = .46, BARGE_STOP = .485;
-
-  function drawBarge(c, W, H, p, now, read) {
-    var y1 = H * .30, y2 = H * .74, N = 70, fw = W / N;
-
-    label(c, 'AGENT', 0, H * .07, C.dim);
-    label(c, 'CALLER', 0, H * .52, C.dim);
-
-    for (var i = 0; i < N; i++) {
-      var x = (i + .5) / N;
-      if (x > p) break;
-
-      /* agent: speaking from the start, cut dead at the stop point */
-      if (x < BARGE_STOP) {
-        var sa = (Math.abs(Math.sin(x * 30 + now * .6)) * .55 + Math.abs(Math.sin(x * 12)) * .3 + .15);
-        var ha = sa * H * .22;
-        c.fillStyle = C.accent; c.globalAlpha = .95;
-        rr(c, i * fw + 1, y1 - ha / 2, Math.max(1.5, fw - 2.5), ha, 2);
-      } else {
-        c.fillStyle = C.dim; c.globalAlpha = .3;
-        rr(c, i * fw + 1, y1 - 1, Math.max(1.5, fw - 2.5), 2, 1);
+      if (now >= p.fire) {
+        var fx = X(p.fire);
+        tick(c, fx, y2 - laneH * .30, y2 + laneH * .30, C.accent);
+        label(c, '✕ CUTS IN — THE CALLER WAS ONLY BREATHING', fx + 8, y2, C.accent);
       }
 
-      /* caller: starts at the interrupt and keeps going */
-      if (x >= BARGE_IN) {
-        var hb = burst(x, now, i + 7) * H * .22;
-        c.fillStyle = C.text; c.globalAlpha = .9;
-        rr(c, i * fw + 1, y2 - hb / 2, Math.max(1.5, fw - 2.5), hb, 2);
+      /* ── lane 3 — the model ── */
+      label(c, 'END-OF-UTTERANCE MODEL', 0, laneH * 2.02, C.dim);
+      var base = y3 + laneH * .56, span = laneH * .56;
+
+      c.strokeStyle = C.line; c.setLineDash([3, 4]); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(0, base - span * .72); c.lineTo(W, base - span * .72); c.stroke();
+      c.setLineDash([]);
+      label(c, 'THRESHOLD', W - 60, base - span * .72 - 8, C.dim, 8);
+
+      var steps = Math.max(1, Math.floor((now / dur) * 240));
+      c.beginPath(); c.moveTo(0, base);
+      for (var k = 0; k <= steps; k++) {
+        var tk = (k / 240) * dur;
+        c.lineTo(X(tk), base - eou.conf(tk, p) * span);
       }
-    }
-    c.globalAlpha = 1;
+      c.lineTo(X((steps / 240) * dur), base);
+      c.closePath();
+      c.globalAlpha = .16; c.fillStyle = C.accent; c.fill(); c.globalAlpha = 1;
 
-    if (p >= BARGE_IN) {
-      var bx = BARGE_IN * W;
-      c.fillStyle = C.text; c.globalAlpha = .55;
-      c.fillRect(bx - 1, H * .14, 2, H * .76);
-      c.globalAlpha = 1;
-      label(c, 'CALLER STARTS', bx + 7, H * .60, C.text);
-    }
-    if (p >= BARGE_STOP) {
-      var sx = BARGE_STOP * W;
-      c.fillStyle = C.accent;
-      c.fillRect(sx - 1, H * .14, 2, H * .34);
-      label(c, 'AGENT STOPS', sx + 7, H * .19, C.accent);
-    }
+      c.strokeStyle = C.accent; c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round';
+      c.beginPath();
+      for (var j = 0; j <= steps; j++) {
+        var tj = (j / 240) * dur, yj = base - eou.conf(tj, p) * span;
+        j === 0 ? c.moveTo(X(tj), yj) : c.lineTo(X(tj), yj);
+      }
+      c.stroke();
 
-    if (p < BARGE_IN)        read('agent speaking');
-    else if (p < BARGE_STOP) read('caller speaks over it');
-    else                     read('agent stopped · queued audio dropped');
-  }
+      if (!wrong && now >= p.eouAt) {
+        var ex = X(p.eouAt);
+        tick(c, ex, y3 + laneH * .04, base, C.accent);
+        label(c, '✓ AGENT REPLIES', ex + 8, y3 + laneH * .22, C.accent);
+      }
+
+      /* ── readout ── */
+      var g1e = p.segs[0].t + p.segs[0].d;
+      if (now < g1e)                       read('caller speaking — fragment one');
+      else if (now < p.fire)               read('a gap · is that the end, or a breath?');
+      else if (wrong && now < p.fire + .9) read('the fixed timeout fired — the agent is talking over them');
+      else if (now < p.segs[1].t)          read('fixed timeout already cut in · the model held');
+      else if (now < p.segs[2].t)          read('fragment two — they were not finished');
+      else if (now < p.eouAt)              read('fragment three · confidence still under threshold');
+      else                                 read('genuinely finished — only now does the agent answer');
+    }
+  };
+
+  var KINDS = { vad: vad, barge: barge, eou: eou };
 
   /* ═══════════════════════════════════════════════════════
      runner
      ═══════════════════════════════════════════════════════ */
-  var KINDS = {
-    vad:   { draw: drawVad,   ms: 5200, hold: 900 },
-    eou:   { draw: drawEou,   ms: 7600, hold: 1400 },
-    barge: { draw: drawBarge, ms: 4600, hold: 1200 }
-  };
-
   Array.prototype.slice.call(document.querySelectorAll('canvas[data-demo]')).forEach(function (canvas) {
-    var kind = KINDS[canvas.dataset.demo];
+    var name = canvas.dataset.demo;
+    var kind = KINDS[name];
     if (!kind || !canvas.getContext) return;
 
     var ctx = canvas.getContext('2d');
-    var readEl = document.querySelector('[data-read="' + canvas.dataset.demo + '"]');
+    var readEl = document.querySelector('[data-read="' + name + '"]');
     var lastRead = '';
     function read(s) {
       if (s === lastRead || !readEl) return;
@@ -307,24 +398,40 @@
       W = Math.round(r.width); H = Math.round(r.height);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!running) frame(performance.now());
+      if (!running) paint(0);
+    }
+    function paint(t) {
+      ctx.clearRect(0, 0, W, H);
+      kind.draw(ctx, W, H, t, kind.dur(), read, wrongMode);
     }
     resize();
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
     else window.addEventListener('resize', resize);
 
-    var t0 = null, raf = null, running = false;
+    var t0 = null, raf = null, running = false, wrongMode = false, played = false;
+
+    function schedule() {
+      var v = V();
+      if (!v || !v.enabled) return;
+      v.stopAll();
+      kind.schedule(wrongMode).forEach(function (ev) {
+        var h = v.play(ev.clip, ev.at);
+        if (h && ev.stopAt !== undefined) {
+          window.setTimeout(function () { h.stop(); }, ev.stopAt * 1000);
+        }
+      });
+      played = true;
+    }
 
     function frame(now) {
-      if (t0 === null) t0 = now;
-      var el = now - t0;
-      var p  = clamp(el / kind.ms, 0, 1);
+      if (t0 === null) { t0 = now; schedule(); }
+      var dur = kind.dur();
+      var el = (now - t0) / 1000;
 
-      ctx.clearRect(0, 0, W, H);
-      kind.draw(ctx, W, H, p, now / 1000, read);
+      paint(el);
 
       if (!running) return;
-      if (el > kind.ms + kind.hold) { t0 = now; lastRead = ''; }
+      if (el > dur + 0.8) { t0 = null; lastRead = ''; wrongMode = false; }
       raf = window.requestAnimationFrame(frame);
     }
 
@@ -336,17 +443,28 @@
     function stop() {
       running = false;
       if (raf) { window.cancelAnimationFrame(raf); raf = null; }
+      var v = V(); if (v && played) { v.stopAll(); played = false; }
     }
-    function replay() { stop(); lastRead = ''; play(); }
+    function restart(wrong) {
+      stop();
+      wrongMode = !!wrong;
+      lastRead = '';
+      play();
+    }
 
-    var btn = document.querySelector('[data-replay="' + canvas.dataset.demo + '"]');
-    if (btn) btn.addEventListener('click', replay);
+    var btn = document.querySelector('[data-replay="' + name + '"]');
+    if (btn) btn.addEventListener('click', function () { restart(false); });
+
+    var wrongBtn = document.querySelector('[data-wrong="' + name + '"]');
+    if (wrongBtn) wrongBtn.addEventListener('click', function () { restart(true); });
+
+    /* redraw once the real peaks land, so the shapes swap in */
+    if (V()) V().ready().then(function () { if (!running) paint(0); }).catch(function () {});
 
     if (reduce) {
-      /* one legible frozen frame at the moment that makes the point */
-      ctx.clearRect(0, 0, W, H);
-      kind.draw(ctx, W, H, 1, 0.6, read);
+      paint(kind.dur());
       if (btn) btn.hidden = true;
+      if (wrongBtn) wrongBtn.hidden = true;
       return;
     }
 
