@@ -183,13 +183,9 @@
   mug.castShadow = true;
   scene.add(mug);
 
-  /* the chair, just a silhouette */
-  var chair = new T.Group();
-  chair.position.set(-0.4, 0, 2.35);
-  scene.add(chair);
-  var seat = new T.Mesh(new T.BoxGeometry(0.72, 0.1, 0.68), mDark); seat.position.y = 0.55; chair.add(seat);
-  var backRest = new T.Mesh(new T.BoxGeometry(0.72, 0.62, 0.09), mDark); backRest.position.set(0, 0.92, 0.3); chair.add(backRest);
-  chair.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  /* No chair. The camera is standing where it would be, and a chair
+     drawn in front of the lens is a black slab across the middle of
+     every frame. */
 
   /* ── light ──────────────────────────────────────────────── */
   scene.add(new T.AmbientLight(0x161A24, 0.42));
@@ -230,27 +226,165 @@
 
   /* ── camera moves, one per shot of the film ─────────────── */
   var SHOTS = [
-    { pos: [0.2, 2.4, 7.4],   look: [-0.4, 1.5, -0.6] },   /* 01 wide */
-    { pos: [0.1, 1.95, 4.6],  look: [-0.5, 1.5, -0.8] },   /* 02 the desk */
-    { pos: [-0.55, 1.62, 1.5],look: [-0.55, 1.62, -1.0] }, /* 03 into the machine */
-    { pos: [-0.55, 1.6, 0.72],look: [-0.55, 1.6, -1.0] },  /* 04 the training run */
-    { pos: [1.4, 1.5, 1.3],   look: [1.3, 1.1, -0.6] },    /* 05 the line */
-    { pos: [1.25, 1.42, 0.5], look: [1.15, 1.2, -0.5] },   /* 06 pick up */
-    { pos: [1.1, 1.35, 0.25], look: [1.15, 1.18, -0.5] },  /* 07 the pause */
-    { pos: [0.3, 1.7, 1.9],   look: [-0.2, 1.4, -0.7] },   /* 08 the answer */
-    { pos: [0.4, 2.8, 9.0],   look: [-0.3, 1.4, -0.8] }    /* 09 back out */
+    { pos: [ 0.3, 3.4, 9.4], look: [-0.4, 1.4, -0.9], fov: 44 },  /* 01 far back, high */
+    { pos: [-2.6, 1.9, 4.2], look: [-0.5, 1.4, -0.8], fov: 38 },  /* 02 swing in from the left */
+    { pos: [-0.55, 1.62, 1.1], look: [-0.55, 1.6, -1.2], fov: 30 }, /* 03 straight at the glass */
+    { pos: [-0.55, 1.58, 0.30], look: [-0.55, 1.58, -1.2], fov: 22 }, /* 04 through it */
+    { pos: [ 2.9, 1.5, 1.0], look: [ 0.6, 1.1, -0.9], fov: 40 },  /* 05 whip right, down the desk */
+    { pos: [ 1.5, 1.32, 0.35], look: [ 1.15, 1.15, -0.6], fov: 34 }, /* 06 onto the handset */
+    { pos: [ 1.22, 1.24, 0.05], look: [ 1.15, 1.14, -0.55], fov: 26 }, /* 07 close, held */
+    { pos: [-1.6, 2.2, 3.0], look: [-0.3, 1.4, -0.9], fov: 42 },  /* 08 pull off to the left */
+    { pos: [ 0.6, 4.4, 11.5], look: [-0.3, 1.3, -0.9], fov: 48 }  /* 09 all the way out */
   ];
 
+
   var home = { pos: new T.Vector3(0.2, 2.1, 6.0), look: new T.Vector3(-0.4, 1.45, -0.7) };
-  var tgt  = { pos: home.pos.clone(), look: home.look.clone() };
+  var tgt  = { pos: home.pos.clone(), look: home.look.clone(), fov: 38 };
   var lookAt = home.look.clone();
 
   function goShot(i) {
     var s = SHOTS[Math.max(0, Math.min(SHOTS.length - 1, i))];
     tgt.pos.set(s.pos[0], s.pos[1], s.pos[2]);
     tgt.look.set(s.look[0], s.look[1], s.look[2]);
+    tgt.fov = s.fov || 38;
   }
-  function goHome() { tgt.pos.copy(home.pos); tgt.look.copy(home.look); }
+  function goHome() { tgt.pos.copy(home.pos); tgt.look.copy(home.look); tgt.fov = 38; }
+
+  /* fly to a named thing on the desk and sit in front of it */
+  function goTo(name) {
+    var h = HOTSPOTS[name];
+    if (!h) return goHome();
+    tgt.pos.set(h.cam[0], h.cam[1], h.cam[2]);
+    tgt.look.set(h.at[0], h.at[1], h.at[2]);
+    tgt.fov = h.fov || 30;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     THINGS YOU CAN TOUCH
+     Every object on the desk is a door. Hovering lifts it and
+     names it; clicking flies the camera in and opens the room.
+     ═══════════════════════════════════════════════════════ */
+  var HOTSPOTS = {
+    screen:  { mesh: screen,  room: 'model',   label: 'THE MODEL',      cam: [-0.55, 1.62, 0.55], at: [-0.55, 1.6, -1.2], fov: 26 },
+    handset: { mesh: hs,      room: 'how',     label: 'TURN-TAKING',    cam: [ 1.45, 1.32, 0.30], at: [ 1.15, 1.16, -0.55], fov: 30 },
+    gpu:     { mesh: gpu,     room: 'toolkit', label: 'SELF-HOSTED',    cam: [ 2.3, 1.55, 0.05], at: [ 1.95, 1.3, -1.0], fov: 32 },
+    keys:    { mesh: kb,      room: 'craft',   label: 'HOW I WORK',     cam: [-0.5, 1.7, 1.0], at: [-0.5, 1.05, 0.05], fov: 34 },
+    mug:     { mesh: mug,     room: 'signals', label: 'BENGALURU',      cam: [ 0.6, 1.45, 1.0], at: [ 0.55, 1.12, 0.2], fov: 30 },
+    lamp:    { mesh: shade,   room: 'scale',   label: 'TEN MILLION',    cam: [-1.4, 1.9, 0.6], at: [-1.66, 1.5, -1.0], fov: 34 }
+  };
+
+  /* a ring of light under whatever the pointer is on */
+  var halo = new T.Mesh(
+    new T.RingGeometry(0.16, 0.2, 28),
+    new T.MeshBasicMaterial({ color: HOT, transparent: true, opacity: 0, side: T.DoubleSide })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = DESK_Y + 0.055;
+  scene.add(halo);
+
+  var label = document.createElement('div');
+  label.className = 'room3d__tag mono';
+  label.hidden = true;
+  host.appendChild(label);
+
+  var ray = new T.Raycaster();
+  var ndc = new T.Vector2();
+  var hover = null, hoverName = null;
+  var baseY = {};
+  Object.keys(HOTSPOTS).forEach(function (k) { baseY[k] = HOTSPOTS[k].mesh.position.y; });
+
+  function pick(ev) {
+    var r = renderer.domElement.getBoundingClientRect();
+    ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(ndc, camera);
+
+    var names = Object.keys(HOTSPOTS);
+    var meshes = names.map(function (k) { return HOTSPOTS[k].mesh; });
+    var hits = ray.intersectObjects(meshes, true);
+    if (!hits.length) return null;
+
+    /* a hit can land on a child, so walk back up to the thing we registered */
+    var obj = hits[0].object;
+    while (obj) {
+      for (var i = 0; i < names.length; i++) {
+        if (HOTSPOTS[names[i]].mesh === obj) return { name: names[i], point: hits[0].point };
+      }
+      obj = obj.parent;
+    }
+    return null;
+  }
+
+  function setHover(found, ev) {
+    var name = found && found.name;
+    if (name === hoverName) {
+      if (name && ev) place(ev);
+      return;
+    }
+    hoverName = name;
+    hover = name ? HOTSPOTS[name] : null;
+    renderer.domElement.style.cursor = name ? 'pointer' : '';
+
+    if (!name) {
+      label.hidden = true;
+      halo.material.opacity = 0;
+      return;
+    }
+    label.textContent = hover.label;
+    label.hidden = false;
+    if (ev) place(ev);
+
+    var wp = new T.Vector3();
+    hover.mesh.getWorldPosition(wp);
+    halo.position.x = wp.x; halo.position.z = wp.z;
+  }
+
+  function place(ev) {
+    var r = renderer.domElement.getBoundingClientRect();
+    label.style.left = (ev.clientX - r.left) + 'px';
+    label.style.top  = (ev.clientY - r.top) + 'px';
+  }
+
+  var filmOn = function () { return document.documentElement.classList.contains('story-on'); };
+
+  renderer.domElement.addEventListener('pointermove', function (ev) {
+    if (filmOn() || dragging) return;
+    setHover(pick(ev), ev);
+  }, { passive: true });
+
+  renderer.domElement.addEventListener('pointerleave', function () { setHover(null); });
+
+  renderer.domElement.addEventListener('click', function (ev) {
+    if (filmOn() || moved > 6) return;
+    var found = pick(ev);
+    if (!found) { goHome(); if (window.AORoom) window.AORoom.close(); return; }
+    goTo(found.name);
+    if (window.AORoom) window.AORoom.open(HOTSPOTS[found.name].room, null);
+  });
+
+  /* ── drag to look around ────────────────────────────────── */
+  var drag = { x: 0, y: 0 };
+  var dragging = false, moved = 0, lastX = 0, lastY = 0;
+
+  renderer.domElement.addEventListener('pointerdown', function (ev) {
+    if (filmOn()) return;
+    dragging = true; moved = 0;
+    lastX = ev.clientX; lastY = ev.clientY;
+    renderer.domElement.setPointerCapture(ev.pointerId);
+  });
+  renderer.domElement.addEventListener('pointerup', function (ev) {
+    dragging = false;
+    try { renderer.domElement.releasePointerCapture(ev.pointerId); } catch (e) {}
+  });
+  renderer.domElement.addEventListener('pointermove', function (ev) {
+    if (!dragging) return;
+    var dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+    lastX = ev.clientX; lastY = ev.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    drag.x = Math.max(-1.6, Math.min(1.6, drag.x - dx * 0.006));
+    drag.y = Math.max(-0.5, Math.min(0.9, drag.y + dy * 0.004));
+    label.hidden = true;
+  }, { passive: true });
 
   /* ── pointer parallax, gentle ───────────────────────────── */
   var px = 0, py = 0;
@@ -277,9 +411,26 @@
                    + (Math.random() < 0.004 ? -0.7 : 0);     /* the odd flicker */
 
     camera.position.lerp(
-      new T.Vector3(tgt.pos.x + px * 0.5, tgt.pos.y - py * 0.3, tgt.pos.z), 0.035);
-    lookAt.lerp(tgt.look, 0.045);
+      new T.Vector3(tgt.pos.x + px * 0.5 + drag.x, tgt.pos.y - py * 0.3 + drag.y, tgt.pos.z), 0.045);
+    lookAt.lerp(tgt.look, 0.055);
     camera.lookAt(lookAt);
+
+    if (Math.abs(camera.fov - tgt.fov) > 0.05) {
+      camera.fov += (tgt.fov - camera.fov) * 0.055;
+      camera.updateProjectionMatrix();
+    }
+
+    /* whatever is under the pointer floats, and sits in a ring of light */
+    Object.keys(HOTSPOTS).forEach(function (k) {
+      var h = HOTSPOTS[k];
+      var want = baseY[k] + (hoverName === k ? 0.06 : 0);
+      h.mesh.position.y += (want - h.mesh.position.y) * 0.18;
+    });
+    halo.material.opacity += ((hoverName ? 0.55 : 0) - halo.material.opacity) * 0.18;
+    halo.rotation.z = t * 0.6;
+
+    /* the drag eases back to centre when you let go */
+    if (!dragging) { drag.x *= 0.97; drag.y *= 0.97; }
 
     renderer.render(scene, camera);
     raf = window.requestAnimationFrame(frame);
@@ -294,7 +445,7 @@
 
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 
-  window.AORoom3D = { goShot: goShot, goHome: goHome, start: start, stop: stop, resize: size };
+  window.AORoom3D = { goShot: goShot, goHome: goHome, goTo: goTo, start: start, stop: stop, resize: size };
 
   start();
   document.documentElement.classList.add('has-3d');

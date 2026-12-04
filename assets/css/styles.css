@@ -2575,3 +2575,21 @@ svg.desk .scene-img{ filter:none; }
 .has-3d .filmstage__slate{ display:none; }
 
 @media (prefers-reduced-motion: reduce){ .room3d{ display:none; } .has-3d svg.desk{ display:block; } }
+
+/* the name of whatever is under the pointer */
+.room3d__tag{
+  position:absolute; z-index:3; pointer-events:none;
+  transform:translate(16px, -50%);
+  padding:5px 10px;
+  background:color-mix(in srgb, var(--ink) 86%, transparent);
+  border:1px solid var(--accent);
+  color:var(--accent); font-size:.58rem; letter-spacing:.18em;
+  white-space:nowrap;
+}
+.room3d__tag[hidden]{ display:none !important; }
+.has-3d .room3d canvas{ cursor:grab; }
+.has-3d .room3d canvas:active{ cursor:grabbing; }
+
+/* the flat-page crosshair has no job inside a 3D room */
+.has-3d .xhair{ display:none !important; }
+.has-3d .scrawl--desk{ display:none; }

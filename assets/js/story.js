@@ -103,6 +103,9 @@
     numEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(CHAPTERS.length).padStart(2, '0');
     shotT0 = performance.now();
 
+    /* the shot is a camera move in the room, not just a picture change */
+    if (window.AORoom3D) window.AORoom3D.goShot(i);
+
     var slateN = document.getElementById('filmShot');
     var slateL = document.getElementById('filmLabel');
     if (slateN) slateN.textContent = String(i + 1).padStart(2, '0') + ' / 09';
@@ -148,6 +151,7 @@
 
   function stop() {
     playing = false;
+    if (window.AORoom3D) window.AORoom3D.goHome();
     if (stage) stage.hidden = true;
     window.clearTimeout(silentTimer);
     if (current) { current.pause(); current.onended = null; }
@@ -158,6 +162,7 @@
 
   function finish() {
     playing = false;
+    if (window.AORoom3D) window.AORoom3D.goHome();
     if (stage) stage.hidden = true;
     window.clearTimeout(silentTimer);
     if (current) { current.onended = null; }
