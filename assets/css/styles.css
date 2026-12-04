@@ -2514,3 +2514,31 @@ svg.desk .scene-img{ filter:none; }
 /* a photograph needs the grade more than a drawing does */
 .has-scene svg.desk{ background:#000; }
 .story-on.has-scene .film-grade{ opacity:1; }
+
+/* ═══════════════════════════════════════════════════════════
+   THE FILM STAGE
+   Nine drawn shots, full bleed, above everything while it runs.
+   ═══════════════════════════════════════════════════════════ */
+.filmstage{
+  position:fixed; inset:0; z-index:150;
+  background:var(--ink);
+}
+.filmstage[hidden]{ display:none !important; }
+#film{ display:block; width:100%; height:100%; }
+.filmstage__slate{
+  position:absolute; left:var(--pad); top:calc(7vh + 16px);
+  color:var(--dim); font-size:.58rem; letter-spacing:.22em;
+  pointer-events:none;
+}
+.filmstage__slate span:first-child{ color:var(--accent); }
+
+/* while the film runs it owns the screen */
+.story-on .filmstage{ display:block; }
+.story-on svg.desk, .story-on .hero, .story-on .scenes,
+.story-on .roomback, .story-on .spot{ opacity:0 !important; pointer-events:none; }
+.story-on .nav{ opacity:0; pointer-events:none; }
+.story-on .story{ z-index:200; }
+.story-on body::before, .story-on body::after{ z-index:160; }
+.film-grade{ z-index:155; }
+
+@media (prefers-reduced-motion: reduce){ .filmstage{ display:none !important; } }

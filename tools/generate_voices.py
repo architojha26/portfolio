@@ -55,31 +55,25 @@ LINES = [
 # KEEP IN SYNC: these lines are duplicated as captions in assets/js/story.js.
 # If you change what the page says, change the line here and re-render, or the
 # voice will be telling a different story from the one on screen.
+# ONE CALL — nine scenes. The film opens on ten million lights, flies into
+# one machine, out along the line, into a single conversation, and pulls all
+# the way back out again. Each line is one shot.
 STORY = [
-    ("story-01", "I'm Archit Ojha. I build voice agents. The kind that call you "
-                 "about a loan, and expect you to talk back."),
-    ("story-02", "When I joined Knowl, the platform was placing under half a million "
-                 "calls a day. Today it runs around ten million."),
-    ("story-03", "I didn't scale that alone. But most of what makes the number "
-                 "possible is the part I own."),
-    ("story-04", "We started the way everyone starts, stitching other people's pieces "
-                 "together. That works until it doesn't. So I built ours instead. "
-                 "One integrated system, rather than a framework's seams."),
-    ("story-05", "The telephony belonged to a vendor, and it was expensive. I rebuilt "
-                 "it on FreeSWITCH, and took the per-call cost down by a hundred percent."),
-    ("story-06", "The model that carries the conversation, I train myself. Small ones, "
-                 "fine-tuned for one job, so the answer comes back in four hundred "
-                 "milliseconds instead of two seconds. On a phone call, that difference "
-                 "is the whole product."),
-    ("story-07", "And the hardest problem isn't the model at all. It's knowing when "
-                 "you've finished speaking. A pause isn't an ending. People stop to "
-                 "think, to read a number off a card. A timer can't tell the difference. "
-                 "So I replaced the timer with models that can."),
-    ("story-08", "Before this, two and a half years at N C R Voyix, building analytics "
-                 "for retail checkout. Before that, I I T Indore."),
-    ("story-09", "That's the short version. The rest of this page is the long one. And "
-                 "if you're building something that has to answer right now, I'd like "
-                 "to hear about it."),
+    ("story-01", "Right now, about ten million phone calls are being placed "
+                 "across India by something that is not a person."),
+    ("story-02", "A few of the things that make that possible are mine. "
+                 "I'm Archit Ojha."),
+    ("story-03", "This is where the model gets made."),
+    ("story-04", "Small. Fine-tuned for one job. Because on a phone call, "
+                 "two seconds loses you the call."),
+    ("story-05", "Then it has to get there. I built that too. The telephony, "
+                 "and the scheduling underneath it."),
+    ("story-06", "Someone picks up, and starts talking."),
+    ("story-07", "They stop. Not finished. Thinking. A timer cannot tell the "
+                 "difference. I built the models that can."),
+    ("story-08", "Four hundred milliseconds later, it answers."),
+    ("story-09", "Ten million times a day. If you're building something that "
+                 "has to answer right now, I'd like to hear about it."),
 ]
 
 
@@ -138,8 +132,60 @@ def pick_voices(cred):
     return agent, caller
 
 
+AUDITION_LINE = ("Right now, about ten million phone calls are being placed "
+                 "across India by something that is not a person.")
+
+
+def audition(cred, model):
+    """Render the opening line in several male voices so a person can choose.
+
+    Picking a narrator off a list of names is guessing. This renders the
+    actual first line of the actual film, which is the only way to hear
+    whether a voice can carry it.
+    """
+    try:
+        data = json.loads(req("/voices", cred).read())
+    except Exception as e:
+        sys.exit(f"Could not list voices: {e}")
+
+    items = data.get("data", data) if isinstance(data, dict) else data
+    pool = [
+        v for v in items
+        if (v.get("language") or "").startswith("en")
+        and (v.get("gender") or "").lower() == "male"
+    ]
+    if not pool:
+        sys.exit("No English male voices came back.")
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    print(f"{len(pool)} male English voices available. Rendering six.\n")
+
+    for i, v in enumerate(pool[:6], 1):
+        body = {
+            "model_id": model,
+            "transcript": AUDITION_LINE,
+            "voice": {"mode": "id", "id": v["id"]},
+            "language": "en",
+            "output_format": {"container": "mp3", "sample_rate": 44100,
+                              "bit_rate": 128000},
+        }
+        try:
+            audio = req("/tts/bytes", cred, "POST", body).read()
+        except urllib.error.HTTPError as e:
+            print(f"  audition-{i}  skipped (HTTP {e.code})")
+            continue
+        (OUT / f"audition-{i}.mp3").write_bytes(audio)
+        print(f"  audition-{i}.mp3   {(v.get('name') or '?'):<26} {v['id']}")
+
+    print("\nPlay them from assets/audio/ and say which number you want.")
+
+
 def main():
     cred = credential()
+
+    if "--audition" in sys.argv:
+        audition(cred, os.environ.get("CARTESIA_MODEL", "sonic-latest"))
+        return
     model = os.environ.get("CARTESIA_MODEL", "sonic-latest")
     agent_voice, caller_voice = pick_voices(cred)
 
