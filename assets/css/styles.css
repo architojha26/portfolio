@@ -2542,3 +2542,36 @@ svg.desk .scene-img{ filter:none; }
 .film-grade{ z-index:155; }
 
 @media (prefers-reduced-motion: reduce){ .filmstage{ display:none !important; } }
+
+/* ═══════════════════════════════════════════════════════════
+   THE ROOM, IN THREE DIMENSIONS
+   Built from primitives — there is no model to download. It sits
+   behind everything and the film plays on the monitor inside it.
+   ═══════════════════════════════════════════════════════════ */
+.room3d{
+  position:fixed; inset:0; z-index:0;
+  background:var(--ink);
+}
+.room3d canvas{ display:block; width:100%; height:100%; }
+
+/* once the room is up, the drawn desk stands down */
+.has-3d svg.desk{ display:none; }
+.has-3d .spot{ display:none; }
+
+/* while ONE CALL runs it plays on the monitor, not over the room */
+.has-3d.story-on .filmstage{ opacity:0; pointer-events:none; }
+.has-3d.story-on .room3d{ z-index:150; }
+.has-3d.story-on .nav,
+.has-3d.story-on .hero,
+.has-3d.story-on .scenes{ opacity:0 !important; pointer-events:none; }
+
+/* the film canvas still has to render — it is the screen's texture —
+   so it is moved off-screen rather than hidden */
+.has-3d .filmstage{
+  position:fixed; left:-10000px; top:0; width:1280px; height:720px;
+  z-index:-1; opacity:1; pointer-events:none;
+}
+.has-3d .filmstage[hidden]{ display:block !important; }
+.has-3d .filmstage__slate{ display:none; }
+
+@media (prefers-reduced-motion: reduce){ .room3d{ display:none; } .has-3d svg.desk{ display:block; } }
