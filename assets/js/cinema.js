@@ -51,43 +51,8 @@
   if (document.readyState === 'complete') shutter();
   else window.addEventListener('load', shutter);
 
-  /* ── the light, and the depth ───────────────────────────── */
-  if (svg && !reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    var spot = document.createElement('div');
-    spot.className = 'spot';
-    spot.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(spot);
-
-    /* the wall is further away, so it moves less */
-    var LAYERS = [
-      { sel: '[data-obj="meter"],[data-obj="iit"],[data-obj="lamp"]', depth: 0.3 },
-      { sel: '[data-obj="terminal"],[data-obj="gpu"],[data-obj="phone"]', depth: 0.7 },
-      { sel: '[data-obj="keyboard"],[data-obj="receipt"],[data-obj="notebook"],[data-obj="chai"],[data-obj="me"]', depth: 1.15 }
-    ].map(function (l) {
-      return { nodes: Array.prototype.slice.call(svg.querySelectorAll(l.sel)), depth: l.depth };
-    });
-
-    var mx = 0.5, my = 0.5, queued = false;
-
-    function paint() {
-      queued = false;
-      spot.style.setProperty('--mx', (mx * 100).toFixed(2) + '%');
-      spot.style.setProperty('--my', (my * 100).toFixed(2) + '%');
-      var dx = (mx - 0.5), dy = (my - 0.5);
-      LAYERS.forEach(function (l) {
-        var tx = (-dx * 26 * l.depth).toFixed(2);
-        var ty = (-dy * 14 * l.depth).toFixed(2);
-        l.nodes.forEach(function (n) { n.style.transform = 'translate(' + tx + 'px,' + ty + 'px)'; });
-      });
-    }
-
-    window.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      mx = e.clientX / window.innerWidth;
-      my = e.clientY / window.innerHeight;
-      if (!queued) { queued = true; window.requestAnimationFrame(paint); }
-    }, { passive: true });
-  }
+  /* The pointer spotlight and the SVG parallax lived here. Both drove
+     a drawing that the 3D room has replaced, so both are gone. */
 
   /* ── the cut ────────────────────────────────────────────── */
   var wipe = document.createElement('div');
@@ -117,11 +82,6 @@
     /* rebind what spatial.js already attached */
     document.querySelectorAll('.roomback').forEach(function (b) {
       b.addEventListener('click', function () { cut('out'); });
-    });
-    if (svg) svg.querySelectorAll('.obj').forEach(function (g) {
-      g.addEventListener('click', function () {
-        if (!root.classList.contains('story-on')) cut('in');
-      });
     });
     document.querySelectorAll('.nav__links a[href^="#"]').forEach(function (a) {
       a.addEventListener('click', function () { cut('in'); });

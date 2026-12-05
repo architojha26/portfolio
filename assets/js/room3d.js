@@ -55,12 +55,26 @@
   renderer.toneMappingExposure = 1.15;
   host.appendChild(renderer.domElement);
 
+  var portrait = false;
+
   function size() {
     var r = host.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) { window.setTimeout(size, 120); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
+
+    /* A desk is a wide thing. In a tall frame it either falls off the
+       sides or sits in a strip, so portrait gets its own shot: further
+       back, wider lens, aimed a little higher. */
+    var nowPortrait = r.width / r.height < 0.9;
+    if (nowPortrait !== portrait) {
+      portrait = nowPortrait;
+      home.pos.set(0, portrait ? 2.5 : 2.05, portrait ? 9.2 : 6.2);
+      home.look.set(-0.1, portrait ? 1.55 : 1.42, -0.9);
+      home.fov = portrait ? 56 : 46;
+      if (!openName) goHome();
+    }
     camera.updateProjectionMatrix();
   }
 
@@ -238,7 +252,8 @@
   ];
 
 
-  var home = { pos: new T.Vector3(0.0, 2.05, 6.2), look: new T.Vector3(-0.15, 1.42, -0.9) };
+  var home = { pos: new T.Vector3(0.0, 2.05, 6.2), look: new T.Vector3(-0.15, 1.42, -0.9), fov: 46 };
+  var openName = null;
   var tgt  = { pos: home.pos.clone(), look: home.look.clone(), fov: 46 };
   var lookAt = home.look.clone();
 
@@ -249,7 +264,8 @@
     tgt.fov = s.fov || 46;
   }
   function goHome() {
-    tgt.pos.copy(home.pos); tgt.look.copy(home.look); tgt.fov = 46;
+    openName = null;
+    tgt.pos.copy(home.pos); tgt.look.copy(home.look); tgt.fov = home.fov;
     document.documentElement.classList.remove('at-screen');
   }
 
@@ -260,6 +276,7 @@
     tgt.pos.set(h.cam[0], h.cam[1], h.cam[2]);
     tgt.look.set(h.at[0], h.at[1], h.at[2]);
     tgt.fov = h.fov || 30;
+    openName = name;
     document.documentElement.classList.toggle('at-screen', !!h.fill);
   }
 
@@ -308,7 +325,7 @@
   var hint = document.createElement('p');
   hint.className = 'room3d__hint';
   hint.innerHTML = '<b>click</b> anything on the desk &nbsp;·&nbsp; <b>drag</b> to look around';
-  document.body.appendChild(hint);
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.appendChild(hint);
 
   var label = document.createElement('div');
   label.className = 'room3d__tag mono';

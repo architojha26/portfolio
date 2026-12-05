@@ -2627,3 +2627,30 @@ svg.desk .scene-img{ filter:none; }
 }
 .room3d__hint b{ color:var(--accent); font-weight:500; }
 .touched .room3d__hint, .story-on .room3d__hint, .in-room .room3d__hint{ opacity:0; }
+
+/* ═══════════════════════════════════════════════════════════
+   THE PHONE, PROPERLY
+   The room above, the page as a sheet below it. The hint is
+   gone — on a phone the list is the navigation, not the desk.
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 860px){
+  .has-3d .room3d{ inset:0 0 auto 0; height:52vh; }
+  .has-3d.in-room .room3d{ opacity:.18; }
+  .has-3d .room3d::after{
+    content:""; position:absolute; inset:auto 0 0 0; height:30%;
+    background:linear-gradient(180deg, transparent, var(--ink));
+    pointer-events:none;
+  }
+
+  .has-3d .hero{
+    position:fixed; inset:46vh 0 0 0; top:46vh;
+    height:auto; max-height:none; overflow-y:auto; overscroll-behavior:contain;
+    background:linear-gradient(180deg, transparent 0, var(--ink) 9%);
+    padding:5vh 0 clamp(26px,6vh,54px);
+  }
+  .has-3d .hero::before{ content:none; }
+  .has-3d .room3d__hint{ display:none; }
+  .has-3d .scenes{ margin-top:clamp(18px,4vh,30px); }
+  .has-3d.story-on .hero{ opacity:0; pointer-events:none; }
+  .has-3d.story-on .room3d{ inset:0; height:100vh; opacity:1; }
+}
