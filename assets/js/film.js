@@ -417,11 +417,95 @@
     { id: 'story-09', hold: 8.2,  draw: drawOut,      label: 'BACK OUT' }
   ];
 
+  /* ═══════════════════════════════════════════════════════
+     IDLE — what the machine shows when nobody is watching
+
+     The screen was black whenever the film was not running, which
+     is the one thing a monitor in a room must never be. So it
+     keeps working: a training run, scrolling, forever.
+     ═══════════════════════════════════════════════════════ */
+  var LOG = [
+    '$ accelerate launch sft.py --cfg knowl-slm.yaml',
+    '  base      knowl-slm-1b',
+    '  method    lora  r=16  alpha=32',
+    '  data      held-out calls, 41k turns',
+    '',
+    'epoch 1/3   loss 0.871   lr 2.0e-4',
+    'epoch 1/3   loss 0.644   lr 2.0e-4',
+    'epoch 2/3   loss 0.502   lr 1.4e-4',
+    'epoch 2/3   loss 0.418   lr 1.4e-4',
+    '  eval      eou_f1 0.942   barge_in 0.978',
+    '',
+    '$ dpo.py --pairs 12480 --beta 0.1',
+    '  chosen vs rejected   12,480 pairs',
+    '  reward    verifiable: date, amount',
+    'step 400/900   margin 1.84',
+    'step 700/900   margin 2.31',
+    '',
+    '$ serve --model knowl-slm-1b-lora --port 8080',
+    '  ttfb      0.41s p50   0.68s p95',
+    '  live      4,182 concurrent calls',
+    ''
+  ];
+
+  function drawIdle(t) {
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(0, 0, W, H);
+
+    var lh = Math.max(13, H * 0.036);
+    var pad = W * 0.045;
+    mono(Math.max(10, H * 0.027));
+    ctx.textBaseline = 'top';
+
+    var rows = Math.floor((H - pad * 2) / lh);
+    var head = Math.floor(t * 1.7);
+
+    for (var r = 0; r < rows; r++) {
+      var line = LOG[((head + r) % LOG.length + LOG.length) % LOG.length];
+      var y = pad + r * lh;
+      /* the oldest lines have scrolled nearly off the top */
+      var a = r < 2 ? 0.25 + r * 0.3 : (r > rows - 3 ? 0.85 : 1);
+      ctx.globalAlpha = a * 0.92;
+      ctx.fillStyle = /^\$/.test(line) ? C.hot : (/^ /.test(line) ? C.dim : C.bone);
+      ctx.fillText(line, pad, y);
+    }
+    ctx.globalAlpha = 1;
+
+    /* the cursor, still waiting */
+    if (Math.floor(t * 2) % 2 === 0) {
+      ctx.fillStyle = C.hot;
+      ctx.fillRect(pad, pad + (rows - 1) * lh + 2, Math.max(7, W * 0.012), lh * 0.7);
+    }
+
+    /* scanlines, because it is a tube */
+    ctx.globalAlpha = 0.055;
+    ctx.fillStyle = '#000';
+    for (var sy = 0; sy < H; sy += 4) ctx.fillRect(0, sy, W, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  var idleRaf = null, idling = false;
+  function startIdle() {
+    if (idling || reduce) return;
+    idling = true;
+    (function loop(now) {
+      if (!idling) return;
+      drawIdle(now / 1000);
+      idleRaf = window.requestAnimationFrame(loop);
+    })(performance.now());
+  }
+  function stopIdle() {
+    idling = false;
+    if (idleRaf) { window.cancelAnimationFrame(idleRaf); idleRaf = null; }
+  }
+
   window.AOFilm = {
     shots: SHOTS,
     resize: resize,
     /* the director calls this every frame with the shot index and how
        far through it we are */
+    idle: startIdle,
+    wake: stopIdle,
     render: function (i, t, p) {
       ctx.fillStyle = C.ink;
       ctx.fillRect(0, 0, W, H);
@@ -445,4 +529,5 @@
   else window.addEventListener('resize', resize);
 
   if (reduce) { AOFilm.render(0, 0, 0.5); }
+  else startIdle();
 })();

@@ -2593,3 +2593,37 @@ svg.desk .scene-img{ filter:none; }
 /* the flat-page crosshair has no job inside a 3D room */
 .has-3d .xhair{ display:none !important; }
 .has-3d .scrawl--desk{ display:none; }
+
+/* ═══════════════════════════════════════════════════════════
+   AT THE SCREEN
+   Clicking the monitor flies the camera until the glass fills
+   the frame, and the room that opens sits inside it rather than
+   over the whole window.
+   ═══════════════════════════════════════════════════════════ */
+.has-3d.at-screen main > .section.is-open{
+  inset:12vh 16vw 14vh 16vw;
+  background:color-mix(in srgb, #06060A 94%, transparent);
+  border:1px solid var(--line-2);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 40px 120px -30px #000;
+  padding:clamp(34px,5vh,60px) clamp(28px,4vw,56px);
+}
+@media (max-width: 1100px){
+  .has-3d.at-screen main > .section.is-open{ inset:9vh 7vw 11vh 7vw; }
+}
+@media (max-width: 760px){
+  .has-3d.at-screen main > .section.is-open{ inset:0; border:0; padding:clamp(72px,11vh,100px) var(--pad) clamp(40px,9vh,80px); }
+}
+
+/* a hint, until someone has touched something */
+.room3d__hint{
+  position:fixed; left:50%; bottom:clamp(20px,5vh,46px); transform:translateX(-50%);
+  z-index:5; pointer-events:none;
+  display:flex; align-items:center; gap:10px;
+  padding:9px 16px; border:1px solid var(--line-2);
+  background:color-mix(in srgb, var(--ink) 82%, transparent);
+  color:var(--muted); font-family:var(--ff-mono);
+  font-size:.58rem; letter-spacing:.18em; text-transform:uppercase;
+  transition:opacity .5s var(--ease);
+}
+.room3d__hint b{ color:var(--accent); font-weight:500; }
+.touched .room3d__hint, .story-on .room3d__hint, .in-room .room3d__hint{ opacity:0; }

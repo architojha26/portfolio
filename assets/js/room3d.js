@@ -35,8 +35,8 @@
   scene.background = INK.clone();
   scene.fog = new T.Fog(INK.getHex(), 9, 26);
 
-  var camera = new T.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 1.85, 5.2);
+  var camera = new T.PerspectiveCamera(46, 1, 0.1, 100);
+  camera.position.set(0.0, 2.05, 6.2);
 
   /* WebGL is not a given — some machines refuse it, some people turn it
      off. If it is not there we leave quietly and the drawn desk stays. */
@@ -238,17 +238,20 @@
   ];
 
 
-  var home = { pos: new T.Vector3(0.2, 2.1, 6.0), look: new T.Vector3(-0.4, 1.45, -0.7) };
-  var tgt  = { pos: home.pos.clone(), look: home.look.clone(), fov: 38 };
+  var home = { pos: new T.Vector3(0.0, 2.05, 6.2), look: new T.Vector3(-0.15, 1.42, -0.9) };
+  var tgt  = { pos: home.pos.clone(), look: home.look.clone(), fov: 46 };
   var lookAt = home.look.clone();
 
   function goShot(i) {
     var s = SHOTS[Math.max(0, Math.min(SHOTS.length - 1, i))];
     tgt.pos.set(s.pos[0], s.pos[1], s.pos[2]);
     tgt.look.set(s.look[0], s.look[1], s.look[2]);
-    tgt.fov = s.fov || 38;
+    tgt.fov = s.fov || 46;
   }
-  function goHome() { tgt.pos.copy(home.pos); tgt.look.copy(home.look); tgt.fov = 38; }
+  function goHome() {
+    tgt.pos.copy(home.pos); tgt.look.copy(home.look); tgt.fov = 46;
+    document.documentElement.classList.remove('at-screen');
+  }
 
   /* fly to a named thing on the desk and sit in front of it */
   function goTo(name) {
@@ -257,6 +260,7 @@
     tgt.pos.set(h.cam[0], h.cam[1], h.cam[2]);
     tgt.look.set(h.at[0], h.at[1], h.at[2]);
     tgt.fov = h.fov || 30;
+    document.documentElement.classList.toggle('at-screen', !!h.fill);
   }
 
   /* ═══════════════════════════════════════════════════════
@@ -265,13 +269,32 @@
      names it; clicking flies the camera in and opens the room.
      ═══════════════════════════════════════════════════════ */
   var HOTSPOTS = {
-    screen:  { mesh: screen,  room: 'model',   label: 'THE MODEL',      cam: [-0.55, 1.62, 0.55], at: [-0.55, 1.6, -1.2], fov: 26 },
+    screen:  { mesh: screen,  room: 'model',   label: 'OPEN THE MACHINE', cam: [-0.55, 1.60, 0.33], at: [-0.55, 1.60, -1.4], fov: 46, fill: true },
     handset: { mesh: hs,      room: 'how',     label: 'TURN-TAKING',    cam: [ 1.45, 1.32, 0.30], at: [ 1.15, 1.16, -0.55], fov: 30 },
     gpu:     { mesh: gpu,     room: 'toolkit', label: 'SELF-HOSTED',    cam: [ 2.3, 1.55, 0.05], at: [ 1.95, 1.3, -1.0], fov: 32 },
     keys:    { mesh: kb,      room: 'craft',   label: 'HOW I WORK',     cam: [-0.5, 1.7, 1.0], at: [-0.5, 1.05, 0.05], fov: 34 },
     mug:     { mesh: mug,     room: 'signals', label: 'BENGALURU',      cam: [ 0.6, 1.45, 1.0], at: [ 0.55, 1.12, 0.2], fov: 30 },
     lamp:    { mesh: shade,   room: 'scale',   label: 'TEN MILLION',    cam: [-1.4, 1.9, 0.6], at: [-1.66, 1.5, -1.0], fov: 34 }
   };
+
+  /* Invisible boxes, generously sized, standing in for the real meshes.
+     A CRT bezel is a hard thing to hit with a mouse; a box around it is
+     not, and nobody can tell the difference. */
+  var proxyMat = new T.MeshBasicMaterial({ visible: false });
+  Object.keys(HOTSPOTS).forEach(function (k) {
+    var h = HOTSPOTS[k];
+    var bb = new T.Box3().setFromObject(h.mesh);
+    var sz = new T.Vector3(), ctr = new T.Vector3();
+    bb.getSize(sz); bb.getCenter(ctr);
+    var pad = 1.5;
+    var proxy = new T.Mesh(
+      new T.BoxGeometry(Math.max(sz.x * pad, 0.34), Math.max(sz.y * pad, 0.3), Math.max(sz.z * pad, 0.3)),
+      proxyMat
+    );
+    proxy.position.copy(ctr);
+    scene.add(proxy);
+    h.proxy = proxy;
+  });
 
   /* a ring of light under whatever the pointer is on */
   var halo = new T.Mesh(
@@ -281,6 +304,11 @@
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = DESK_Y + 0.055;
   scene.add(halo);
+
+  var hint = document.createElement('p');
+  hint.className = 'room3d__hint';
+  hint.innerHTML = '<b>click</b> anything on the desk &nbsp;·&nbsp; <b>drag</b> to look around';
+  document.body.appendChild(hint);
 
   var label = document.createElement('div');
   label.className = 'room3d__tag mono';
@@ -300,17 +328,13 @@
     ray.setFromCamera(ndc, camera);
 
     var names = Object.keys(HOTSPOTS);
-    var meshes = names.map(function (k) { return HOTSPOTS[k].mesh; });
-    var hits = ray.intersectObjects(meshes, true);
+    var targets = names.map(function (k) { return HOTSPOTS[k].proxy; });
+    var hits = ray.intersectObjects(targets, false);
     if (!hits.length) return null;
-
-    /* a hit can land on a child, so walk back up to the thing we registered */
-    var obj = hits[0].object;
-    while (obj) {
-      for (var i = 0; i < names.length; i++) {
-        if (HOTSPOTS[names[i]].mesh === obj) return { name: names[i], point: hits[0].point };
+    for (var i = 0; i < names.length; i++) {
+      if (HOTSPOTS[names[i]].proxy === hits[0].object) {
+        return { name: names[i], point: hits[0].point };
       }
-      obj = obj.parent;
     }
     return null;
   }
@@ -356,6 +380,7 @@
 
   renderer.domElement.addEventListener('click', function (ev) {
     if (filmOn() || moved > 6) return;
+    document.documentElement.classList.add('touched');
     var found = pick(ev);
     if (!found) { goHome(); if (window.AORoom) window.AORoom.close(); return; }
     goTo(found.name);

@@ -141,7 +141,7 @@
     document.documentElement.classList.add('story-on');
     panel.hidden = false;
     btn.setAttribute('aria-pressed', 'true');
-    if (stage) { stage.hidden = false; if (window.AOFilm) window.AOFilm.resize(); }
+    if (stage) { stage.hidden = false; if (window.AOFilm) { window.AOFilm.wake(); window.AOFilm.resize(); } }
     if (window.AOVoice) window.AOVoice.stopAll();
     /* the film plays on the desk, so put the desk in front of them */
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -152,6 +152,7 @@
   function stop() {
     playing = false;
     if (window.AORoom3D) window.AORoom3D.goHome();
+    if (window.AOFilm) window.AOFilm.idle();
     if (stage) stage.hidden = true;
     window.clearTimeout(silentTimer);
     if (current) { current.pause(); current.onended = null; }
@@ -163,6 +164,7 @@
   function finish() {
     playing = false;
     if (window.AORoom3D) window.AORoom3D.goHome();
+    if (window.AOFilm) window.AOFilm.idle();
     if (stage) stage.hidden = true;
     window.clearTimeout(silentTimer);
     if (current) { current.onended = null; }
@@ -194,27 +196,10 @@
   });
   panel.querySelector('.story__row').insertBefore(soundBtn, stopEl);
 
-  /* SCENE 00 hands over to the film */
-  function openWith() {
-    if (playing || reduce) return;
-    start(true, 0);
-  }
-  if (document.documentElement.classList.contains('shot')) window.setTimeout(openWith, 500);
-  else {
-    var watch = new MutationObserver(function () {
-      if (document.documentElement.classList.contains('shot')) {
-        watch.disconnect();
-        window.setTimeout(openWith, 500);
-      }
-    });
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  }
-  if (stopEl) stopEl.addEventListener('click', stop);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && playing) stop(); });
-  document.addEventListener('visibilitychange', function () {
-    if (!playing || !current) return;
-    document.hidden ? current.pause() : current.play().catch(function () {});
-  });
+  /* The film does NOT start itself. It used to, and while it ran every
+     click in the room was ignored — so the page opened zoomed into a
+     camera move that could not be stopped or touched. The room comes
+     first; the film is a thing you choose. */
 
   window.addEventListener('resize', function () {
     if (window.AOFilm) window.AOFilm.resize();
